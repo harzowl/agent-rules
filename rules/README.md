@@ -14,13 +14,14 @@ Read the rules that apply to the work. Before creating or switching branches, co
 8. [`general/dependencies.md`](general/dependencies.md)
 9. [`general/ci.md`](general/ci.md)
 10. [`general/scalability.md`](general/scalability.md)
+11. [`general/encapsulation.md`](general/encapsulation.md)
 
 ## Languages and toolchains
 
-11. [`rust/style.md`](rust/style.md)
-12. [`rust/rustdoc.md`](rust/rustdoc.md)
-13. [`rust/layout.md`](rust/layout.md)
-14. [`rust/function-ownership.md`](rust/function-ownership.md)
-15. [`python/tools.md`](python/tools.md)
-16. [`shell/shell.md`](shell/shell.md)
-17. [`nix/nix.md`](nix/nix.md)
+12. [`rust/style.md`](rust/style.md)
+13. [`rust/rustdoc.md`](rust/rustdoc.md)
+14. [`rust/layout.md`](rust/layout.md)
+15. [`rust/function-ownership.md`](rust/function-ownership.md)
+16. [`python/tools.md`](python/tools.md)
+17. [`shell/shell.md`](shell/shell.md)
+18. [`nix/nix.md`](nix/nix.md)
