@@ -46,11 +46,13 @@ jobs:
       - run: tools/check.sh
 
   format-reusable:
+    name: Format
     uses: ./.github/workflows/format.yml
     with:
       format_command: helpers/shell/format.sh --check
 
   hygiene-reusable:
+    name: Hygiene
     uses: ./.github/workflows/hygiene.yml
     with:
       script_path: helpers/python/hygiene.py

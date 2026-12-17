@@ -17,6 +17,7 @@ permissions:
 
 jobs:
   hygiene:
+    name: scan
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

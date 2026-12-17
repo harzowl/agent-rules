@@ -14,6 +14,7 @@ permissions:
 
 jobs:
   format:
+    name: Format
     uses: harzowl/agent-rules/.github/workflows/format.yml@{{AGENT_RULES_REF}}
     with:
       format_command: tools/format.sh --check
