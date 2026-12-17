@@ -2,7 +2,7 @@ name: Lint
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
 
 concurrency:
@@ -35,7 +35,7 @@ jobs:
   lint:
     name: Lint
     needs: changes
-    if: ${{ always() && (github.event_name != 'pull_request' || needs.changes.outputs.docs_only != 'true') }}
+    if: ${{ always() && (github.event_name != 'pull_request' || !contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association) || contains(github.event.pull_request.labels.*.name, 'ci:run')) && (github.event_name != 'pull_request' || needs.changes.outputs.docs_only != 'true') }}
     permissions:
       contents: read
     uses: harzowl/agent-rules/.github/workflows/lint.yml@{{AGENT_RULES_REF}}

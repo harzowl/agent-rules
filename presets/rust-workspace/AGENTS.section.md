@@ -8,7 +8,7 @@ Rules that depend on a fact unique to this repository stay in this repository. A
 
 Before starting work, run `{{AGENT_RULES_PATH}}/helpers/shell/agent-rules status`. If the pin is behind upstream `main`, tell the user and offer `{{AGENT_RULES_PATH}}/helpers/shell/agent-rules update`. The pre-push hook blocks a stale pin.
 
-Run `tools/check.sh` before committing. Never bypass a hook.
+Run `tools/check.sh` before committing. Maintainer pull requests skip hosted check jobs unless the maintainer adds the `ci:run` label; see [`ci.md`]({{AGENT_RULES_PATH}}/rules/general/ci.md) for the hosted-check and label rules. Never bypass a hook.
 
 ## Project-specific rules
 

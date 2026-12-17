@@ -18,7 +18,7 @@
 
 - Open a pull request and continue with independent work. Merge with a rebase merge, never a squash or merge commit.
 - Do not wait on CI with sleep loops. Continue with independent work; the harness reports completion.
-- Merge only when the hosted checks pass. A pull request that closes an issue is merged only when the issue's done condition is met. A partial pull request says `Part of #<issue>` and leaves the issue open.
+- Merge when the local check has passed and, if hosted checks were requested with `ci:run`, when those checks pass. A pull request that closes an issue is merged only when the issue's done condition is met. A partial pull request says `Part of #<issue>` and leaves the issue open.
 - Auto-merge is disabled; merge the pull request yourself once the checks are green.
 
 ## Commits

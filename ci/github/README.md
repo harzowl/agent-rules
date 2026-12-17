@@ -14,4 +14,6 @@ This folder holds the rest of the GitHub-facing material: issue templates, the p
 
 The composite action is optional; the reusable format workflow installs the same pinned tools directly.
 
+The preset caller templates implement the maintainer CI opt-in: pull requests from owners, members and collaborators skip hosted check jobs unless they carry the `ci:run` label, while other pull requests always run. The label is added explicitly by the maintainer; agents do not add it on their own.
+
 The weekly outdated-pin caller must grant `contents: read` and `issues: write` so it can open or update the single pin issue.
