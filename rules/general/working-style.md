@@ -18,6 +18,28 @@
 - Verify APIs, commands, settings, fields and format details against the code and source documentation instead of trusting plausible names.
 - Check that errors are propagated or handled intentionally and that fallbacks are not presented as verified facts.
 
+## One edit point
+
+A fact has one definition. Adding or changing a command, record kind, action,
+enum member or format field should require editing its definition, not also
+synchronizing a separate central list, metadata switch or parallel field list.
+
+- Hand-maintained registration lists are shadow tables. Register commands,
+  handlers and similar items from their definitions with a derive macro or
+  compile-time discovery mechanism instead of keeping a second list of type,
+  command or opcode names.
+- Put names, prefixes, defaults, numeric codes and simple lookups on the owning
+  type or a descriptor beside it. Consumers ask that owner instead of repeating
+  switches over the same enum.
+- Generate mechanical field work such as row indices, defaults, combine
+  operations and signature mappings from one declarative field list or macro.
+  Do not repeat the same field names across several functions.
+- A central dispatcher routes by kind or code; keep each arm small. Move
+  substantial per-kind decode, resolve or execute behavior into the owning
+  module or handler and leave the dispatcher as lookup plus call.
+- Registrations reject duplicate codes, names and handlers, and carry a test or
+  repository check proving completeness.
+
 ## Temporary and debug code
 
 - Track every temporary, diagnostic or debug-only path in an issue before it lands. The issue names the removal condition and the replacement.
