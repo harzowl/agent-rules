@@ -1,0 +1,59 @@
+name: Outdated agent-rules pin
+
+on:
+  workflow_call:
+    inputs:
+      submodule_path:
+        description: Path of the agent-rules git submodule
+        type: string
+        default: "docs/agent-rules"
+      agent_rules_repo:
+        description: GitHub repository that owns agent-rules
+        type: string
+        default: "harzowl/agent-rules"
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  outdated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: false
+
+      - name: Open or update outdated pin issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUBMODULE_PATH: ${{ inputs.submodule_path }}
+          AGENT_RULES_REPO: ${{ inputs.agent_rules_repo }}
+        run: |
+          set -eu
+          pinned=$(git ls-tree HEAD -- "$SUBMODULE_PATH" | awk '$2 == "commit" { print $3 }')
+          if [ -z "$pinned" ]; then
+            echo "no gitlink at $SUBMODULE_PATH"
+            exit 1
+          fi
+          upstream=$(git ls-remote "https://github.com/$AGENT_RULES_REPO.git" refs/heads/main | awk 'NR == 1 { print $1 }')
+          if [ "$pinned" = "$upstream" ]; then
+            echo "agent-rules pin is current"
+            exit 0
+          fi
+          changed=$(gh api "repos/$AGENT_RULES_REPO/compare/$pinned...$upstream" --jq '.commits | length' 2>/dev/null || echo "unknown")
+          list=$(gh api "repos/$AGENT_RULES_REPO/compare/$pinned...$upstream" --jq '.commits[].commit.message' 2>/dev/null | head -20 || true)
+          {
+            printf '%s\n\n' "The pinned submodule \`$SUBMODULE_PATH\` is at \`$pinned\`, but \`$AGENT_RULES_REPO\` main is at \`$upstream\`. It is $changed commit(s) ahead."
+            printf '%s\n\n' "Run \`helpers/shell/agent-rules update\` and commit the bump."
+            printf '%s\n' "Commits:"
+            printf '```text\n%s\n```\n' "$list"
+          } > body.md
+          title="Update agent-rules pin"
+          number=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --title "$title" --body-file body.md
+          else
+            gh issue create --title "$title" --body-file body.md
+          fi

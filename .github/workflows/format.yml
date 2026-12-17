@@ -1,0 +1,49 @@
+name: Format
+
+on:
+  workflow_call:
+    inputs:
+      rust_toolchain:
+        description: Rust toolchain version used for rustfmt
+        type: string
+        default: "1.100.1"
+      format_command:
+        description: Command that checks repository formatting
+        type: string
+        default: "tools/format.sh --check"
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ inputs.rust_toolchain }}
+          components: rustfmt
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: taplo@0.10.0,shfmt@3.15.0
+
+      - name: Install Ruff and Prettier
+        run: |
+          python3 -m pip install --user --break-system-packages ruff==0.17.4
+          sudo npm install --global prettier@3.10.1
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Install nixfmt
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL -o "$HOME/.local/bin/nixfmt" https://github.com/NixOS/nixfmt/releases/download/v1.5.0/nixfmt
+          chmod +x "$HOME/.local/bin/nixfmt"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - run: ${{ inputs.format_command }}

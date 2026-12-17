@@ -1,0 +1,89 @@
+#!/usr/bin/env sh
+set -eu
+
+command=${1:-status}
+if [ "$#" -gt 0 ]; then
+    shift
+fi
+
+path=docs/agent-rules
+
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --path)
+            shift
+            if [ "$#" -eq 0 ]; then
+                echo "usage: agent-rules [status|update|check-push] [--path PATH]" >&2
+                exit 2
+            fi
+            path=$1
+            shift
+            ;;
+        *)
+            echo "usage: agent-rules [status|update|check-push] [--path PATH]" >&2
+            exit 2
+            ;;
+    esac
+done
+
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+
+pinned=$(git ls-tree HEAD -- "$path" | awk '$2 == "commit" { print $3 }')
+
+if [ -z "$pinned" ]; then
+    echo "agent-rules: no gitlink at $path; run bootstrap or add the submodule" >&2
+    exit 2
+fi
+
+url=$(git config -f .gitmodules --get "submodule.$path.url" 2>/dev/null || true)
+if [ -z "$url" ]; then
+    url=https://github.com/harzowl/agent-rules.git
+fi
+
+upstream=$(git ls-remote "$url" refs/heads/main 2>/dev/null | awk 'NR == 1 { print $1 }')
+
+if [ -z "$upstream" ]; then
+    echo "agent-rules: cannot read upstream main from $url" >&2
+    exit 2
+fi
+
+case "$command" in
+    status)
+        if [ "$pinned" = "$upstream" ]; then
+            echo "agent-rules: up to date ($pinned)"
+            exit 0
+        fi
+
+        echo "agent-rules: pinned $pinned, upstream main $upstream" >&2
+        echo "agent-rules: run helpers/shell/agent-rules update and commit the bump" >&2
+        exit 1
+        ;;
+    update)
+        git submodule update --init --remote "$path"
+        new=$(git -C "$path" rev-parse HEAD)
+        git add "$path"
+        for file in .github/workflows/*.yml .github/workflows/*.yaml; do
+            if [ -f "$file" ]; then
+                sed "s/$pinned/$new/g" "$file" >"$file.tmp"
+                mv "$file.tmp" "$file"
+                git add "$file"
+            fi
+        done
+        echo "agent-rules: updated to $new"
+        echo "agent-rules: review and commit the submodule and workflow bump"
+        ;;
+    check-push)
+        if [ "$pinned" = "$upstream" ]; then
+            exit 0
+        fi
+
+        echo "push blocked: agent-rules pin is $pinned but upstream main is $upstream" >&2
+        echo "run helpers/shell/agent-rules update and commit the bump before pushing" >&2
+        exit 1
+        ;;
+    *)
+        echo "usage: agent-rules [status|update|check-push] [--path PATH]" >&2
+        exit 2
+        ;;
+esac

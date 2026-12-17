@@ -1,0 +1,138 @@
+#!/usr/bin/env sh
+set -eu
+
+if [ "$#" -lt 1 ]; then
+    echo "usage: bootstrap.sh <preset> [--path PATH] [--url URL]" >&2
+    exit 2
+fi
+
+preset=$1
+shift
+submodule_path=docs/agent-rules
+url=https://github.com/harzowl/agent-rules.git
+
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --path)
+            shift
+            if [ "$#" -eq 0 ]; then
+                echo "bootstrap.sh: --path needs a value" >&2
+                exit 2
+            fi
+            submodule_path=$1
+            shift
+            ;;
+        --url)
+            shift
+            if [ "$#" -eq 0 ]; then
+                echo "bootstrap.sh: --url needs a value" >&2
+                exit 2
+            fi
+            url=$1
+            shift
+            ;;
+        *)
+            echo "usage: bootstrap.sh <preset> [--path PATH] [--url URL]" >&2
+            exit 2
+            ;;
+    esac
+done
+
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+repo_root=$(CDPATH= cd -- "$script_dir/.." && pwd)
+preset_dir="$repo_root/presets/$preset"
+
+if [ ! -d "$preset_dir" ]; then
+    echo "bootstrap.sh: unknown preset '$preset'" >&2
+    exit 1
+fi
+
+target=$(git rev-parse --show-toplevel)
+cd "$target"
+
+if [ -e "$submodule_path/.git" ] || [ -f "$submodule_path/.git" ]; then
+    git submodule update --init --recursive "$submodule_path"
+else
+    if [ -e "$submodule_path" ]; then
+        echo "bootstrap.sh: $submodule_path exists but is not a submodule" >&2
+        exit 1
+    fi
+    git submodule add -b main "$url" "$submodule_path"
+    git config -f .gitmodules "submodule.$submodule_path.branch" main
+fi
+
+rev=$(git -C "$submodule_path" rev-parse HEAD)
+section_tmp=$(mktemp)
+trap 'rm -f "$section_tmp"' EXIT HUP INT TERM
+
+sed "s|{{AGENT_RULES_REF}}|$rev|g; s|{{AGENT_RULES_PATH}}|$submodule_path|g" \
+    "$preset_dir/AGENTS.section.md" >"$section_tmp"
+python3 "$script_dir/merge_agents.py" "$target/AGENTS.md" "$section_tmp"
+
+if [ -d "$preset_dir/templates" ]; then
+    (
+        cd "$preset_dir/templates"
+        find . -type f -print
+    ) | while IFS= read -r rel; do
+        rel=${rel#./}
+        dest="$target/$rel"
+        if [ -e "$dest" ]; then
+            echo "skip existing $rel"
+            continue
+        fi
+        mkdir -p "$(dirname -- "$dest")"
+        sed "s|{{AGENT_RULES_REF}}|$rev|g; s|{{AGENT_RULES_PATH}}|$submodule_path|g" \
+            "$preset_dir/templates/$rel" >"$dest"
+        if [ -x "$preset_dir/templates/$rel" ]; then
+            chmod +x "$dest"
+        fi
+        echo "created $rel"
+    done
+fi
+
+for source in "$repo_root/helpers/shell/hooks"/*; do
+    [ -f "$source" ] || continue
+    dest="$target/.githooks/$(basename -- "$source")"
+    if [ -e "$dest" ]; then
+        echo "skip existing .githooks/$(basename -- "$source")"
+        continue
+    fi
+    mkdir -p "$target/.githooks"
+    sed "s|{{AGENT_RULES_REF}}|$rev|g; s|{{AGENT_RULES_PATH}}|$submodule_path|g" \
+        "$source" >"$dest"
+    if [ -x "$source" ]; then
+        chmod +x "$dest"
+    fi
+    echo "created .githooks/$(basename -- "$source")"
+done
+
+for source in "$repo_root/ci/github/ISSUE_TEMPLATE"/*; do
+    [ -f "$source" ] || continue
+    dest="$target/.github/ISSUE_TEMPLATE/$(basename -- "$source")"
+    if [ -e "$dest" ]; then
+        echo "skip existing .github/ISSUE_TEMPLATE/$(basename -- "$source")"
+        continue
+    fi
+    mkdir -p "$target/.github/ISSUE_TEMPLATE"
+    cp "$source" "$dest"
+    echo "created .github/ISSUE_TEMPLATE/$(basename -- "$source")"
+done
+
+if [ ! -e "$target/.github/PULL_REQUEST_TEMPLATE.md" ]; then
+    mkdir -p "$target/.github"
+    cp "$repo_root/ci/github/PULL_REQUEST_TEMPLATE.md" "$target/.github/PULL_REQUEST_TEMPLATE.md"
+    echo "created .github/PULL_REQUEST_TEMPLATE.md"
+fi
+
+current_hooks=$(git config --get core.hooksPath || true)
+if [ "$current_hooks" != ".githooks" ]; then
+    if [ -z "$current_hooks" ]; then
+        git config core.hooksPath .githooks
+        echo "set core.hooksPath to .githooks"
+    else
+        echo "note: core.hooksPath is '$current_hooks'; leaving it unchanged" >&2
+    fi
+fi
+
+echo "agent-rules bootstrap complete for preset '$preset' at $rev"
+echo "review and commit the new files and submodule pointer"

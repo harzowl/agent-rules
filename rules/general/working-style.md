@@ -1,0 +1,42 @@
+# Working style
+
+- Never assume. Verify claims against the source of truth: the code, data, raw response or configuration. State what is unverified and what would prove it; never present an inference as a finding.
+- Fix the class, not the instance. Find every place that shares the cause and fix them together.
+- Prefer existing patterns and maintained libraries over new abstractions. Do not build for hypothetical future use.
+- Make the smallest maintainable change that solves the actual request.
+- No duplicated logic. Shared helpers live in one owner, not copied into callers.
+- Do not make local copies of a subsystem. Build the shared API and share it.
+- Keep context focused: narrow searches, targeted reads and capped output. Read enough surrounding code to follow the existing pattern.
+- Correct the user when they are wrong, and give reasons.
+- When asking a design question, include a concrete code example for each option when one clarifies the choice.
+- At the start and end of a task, read the issue that covers the work, update it, and close it only when its exit test passes.
+
+## Never guess
+
+- A behaviour with no source stays visible as a gap and an issue. Never fill it with a plausible guess.
+- Every numeric constant has a source: a public documented default, a confirmed formula, or a recorded measurement. Mark provisional values and track them. No round-number guesses.
+- Verify APIs, commands, settings, fields and format details against the code and source documentation instead of trusting plausible names.
+- Check that errors are propagated or handled intentionally and that fallbacks are not presented as verified facts.
+
+## Temporary and debug code
+
+- Track every temporary, diagnostic or debug-only path in an issue before it lands. The issue names the removal condition and the replacement.
+- Mark the site with `TODO(#issue):` when it is easy to miss. Keep the marker short; the issue carries the reasoning.
+- This covers debug keys, debug formats, fixed cameras, fallbacks, diagnostic overlays and test-only shims in production paths.
+- When the replacement lands, delete the path and close the item in the same or a directly linked change.
+- A shortcut that survives is promoted explicitly in a design or ADR, not left silent.
+
+## Transitions
+
+- Make transitions hard to break. When a mode adds components or state, removing the mode must remove all of it, in both directions. Exercise the on to off and off to on path.
+
+## Warnings and failures
+
+- A warning or error is fixed or tracked in an issue. "Pre-existing" is not a reason to ignore it.
+- If a warning is real but out of scope, open an issue with the command, full output and commit, then link it from the change.
+- Do not suppress a warning or bypass a check to make it pass.
+
+## Approval and phases
+
+- Do not commit until the user confirms the change works. Present the change and wait, unless the user explicitly authorized autonomous commits for the task.
+- End every phase with a concrete user test list and a note on how it moves toward the working goal. Wait for approval before starting the next phase.

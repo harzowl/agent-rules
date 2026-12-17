@@ -1,0 +1,62 @@
+name: Bug report
+description: Something is broken or behaves differently from what is expected.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Keep it concrete. One bug per report. Do not attach private data.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: The shortest description that still makes sense.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen?
+      description: Describe the expected behaviour.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: Build
+      description: Commit hash or release version.
+      placeholder: "abc1234"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system, toolchain version or other relevant setup.
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or trace
+      description: Paste the relevant lines. Remove local paths, hostnames and secrets.
+      render: text
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues.
+          required: true
+        - label: I can reproduce this on the latest build.
+          required: true

@@ -1,0 +1,63 @@
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from hygiene import Config, find_failures, load_config, scan_text
+
+
+class HygieneTests(unittest.TestCase):
+    def test_detects_home_path_and_credential_without_echoing_secret(self):
+        home = "/" + "home/alice/project"
+        token = "ghp_" + "A" * 30
+        text = f"see {home}\ntoken = {token}\n"
+        failures = scan_text("notes.md", text, Config())
+
+        kinds = [failure.kind for failure in failures]
+        self.assertIn("local_path", kinds)
+        self.assertIn("credential", kinds)
+        rendered = "\n".join(failure.render() for failure in failures)
+        self.assertNotIn("alice", rendered)
+        self.assertNotIn(token, rendered)
+
+    def test_deny_terms_are_case_insensitive_and_word_bounded(self):
+        term = "Forbidden" + "Project"
+        config = Config(deny_terms=(term,))
+        failures = scan_text("doc.md", f"The {term.lower()} rule.\n", config)
+
+        self.assertEqual(len(failures), 1)
+        self.assertEqual(failures[0].kind, "deny")
+        self.assertTrue(scan_text("doc.md", f"Not{term}ish\n", config) == [])
+
+    def test_config_exclude_skips_matching_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "keep.md").write_text("clean text\n", encoding="utf-8")
+            (root / "secret.md").write_text("/" + "home/alice/x\n", encoding="utf-8")
+            (root / "hygiene.toml").write_text(
+                '[rules]\nexclude = ["secret.md"]\n', encoding="utf-8"
+            )
+
+            config = load_config(root / "hygiene.toml")
+            failures = find_failures(root, config)
+            self.assertEqual(failures, [])
+
+    def test_clean_repository_passes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "README.md").write_text("A shared rule.\n", encoding="utf-8")
+            self.assertEqual(find_failures(root, Config()), [])
+
+    def test_custom_pattern_is_reported_by_index(self):
+        config = Config(patterns=(__import__("re").compile("secret-value"),))
+        failures = scan_text("x.md", "a secret-value here\n", config)
+
+        self.assertEqual(len(failures), 1)
+        self.assertEqual(failures[0].kind, "custom")
+        self.assertNotIn("secret-value", failures[0].render())
+
+
+if __name__ == "__main__":
+    unittest.main()

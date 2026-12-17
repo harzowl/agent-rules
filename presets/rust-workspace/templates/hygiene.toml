@@ -1,0 +1,8 @@
+# Hygiene scan configuration for this repository.
+
+[rules]
+exclude = ["hygiene.toml"]
+patterns = []
+
+[deny]
+terms = []

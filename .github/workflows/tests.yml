@@ -1,0 +1,61 @@
+name: Tests
+
+on:
+  workflow_call:
+    inputs:
+      rust_toolchain:
+        description: Rust toolchain version used for tests
+        type: string
+        default: "1.100.1"
+      test_command:
+        description: Command that runs the repository tests
+        type: string
+        default: "cargo test --workspace"
+      doc_test_command:
+        description: Command that runs documentation tests; empty skips them
+        type: string
+        default: "cargo test --workspace --doc"
+      system_packages:
+        description: Space-separated apt packages needed by the repository
+        type: string
+        default: ""
+      install_nextest:
+        description: Install cargo-nextest before running the tests
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ inputs.rust_toolchain }}
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: taiki-e/install-action@v2
+        if: ${{ inputs.install_nextest }}
+        with:
+          tool: cargo-nextest
+
+      - name: Install system packages
+        if: ${{ inputs.system_packages != '' }}
+        run: sudo apt-get update && sudo apt-get install -y ${{ inputs.system_packages }}
+
+      - run: ${{ inputs.test_command }}
+
+      - if: ${{ inputs.doc_test_command != '' }}
+        run: ${{ inputs.doc_test_command }}

@@ -1,0 +1,23 @@
+name: Install format tools
+description: Install the pinned formatters used by the shared format workflow.
+runs:
+  using: composite
+  steps:
+    - uses: taiki-e/install-action@v2
+      with:
+        tool: taplo@0.10.0,shfmt@3.15.0
+
+    - name: Install Ruff and Prettier
+      shell: bash
+      run: |
+        python3 -m pip install --user --break-system-packages ruff==0.17.4
+        sudo npm install --global prettier@3.10.1
+        echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+    - name: Install nixfmt
+      shell: bash
+      run: |
+        mkdir -p "$HOME/.local/bin"
+        curl -fsSL -o "$HOME/.local/bin/nixfmt" https://github.com/NixOS/nixfmt/releases/download/v1.5.0/nixfmt
+        chmod +x "$HOME/.local/bin/nixfmt"
+        echo "$HOME/.local/bin" >> "$GITHUB_PATH"

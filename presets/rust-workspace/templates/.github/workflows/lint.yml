@@ -1,0 +1,19 @@
+name: Lint
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    uses: harzowl/agent-rules/.github/workflows/lint.yml@{{AGENT_RULES_REF}}
+    with:
+      lint_command: tools/check.sh

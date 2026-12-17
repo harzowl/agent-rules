@@ -1,0 +1,44 @@
+# Agent rules
+
+Shared agent rules, enforcement helpers, reusable CI and bootstrap presets for repositories that want consistent working rules.
+
+`agent-rules` is the canonical home for general rules. A consumer repository keeps only rules that depend on a fact unique to that repository and links the rest from here.
+
+## Layout
+
+- `rules/general/` — language-agnostic rules grouped by concern.
+- `rules/<language>/` — language and toolchain rules.
+- `helpers/` — shared checks and scripts; the Rust checks crate, Python hygiene scanner and shell hooks live here.
+- `.github/workflows/` — reusable GitHub Actions workflows. GitHub requires callable workflows here.
+- `ci/github/` — issue templates, pull request template, composite actions and workflow documentation.
+- `bootstrap/` — script that wires this repository into a consumer repository.
+- `presets/` — named compositions of rules, helpers, CI and templates; start with `rust-workspace`.
+
+## Adopting
+
+From the root of a consumer repository, run the bootstrap script from a checkout of this repository:
+
+```sh
+bash path/to/agent-rules/bootstrap/bootstrap.sh rust-workspace
+```
+
+Bootstrap adds this repository as a submodule at `docs/agent-rules`, writes the managed `AGENTS.md` section, copies missing preset templates, installs missing hooks and sets `core.hooksPath` only when the repository does not already configure it.
+
+Rules are edited in this repository. A consumer session that finds a general rule adds it here and updates its pin; see `rules/general/rule-placement.md`.
+
+The consumer helper reports whether the pinned submodule is current:
+
+```sh
+docs/agent-rules/helpers/shell/agent-rules status
+docs/agent-rules/helpers/shell/agent-rules update
+```
+
+The pre-push hook blocks a push when the pinned submodule is behind this repository's `main` and refuses to pass when the upstream ref cannot be read.
+
+## Self-hosting
+
+This repository follows its own rules. Read `AGENTS.md` and run `tools/check.sh` before committing; hooks and CI run the same checks. Nothing in this repository names a consumer repository or contains private information; `helpers/python/hygiene.py` enforces that.
+
+## License
+
+Rules and prose documentation are licensed under CC-BY-4.0. Helpers, scripts, CI definitions and presets are licensed under MIT. See `LICENSE`.

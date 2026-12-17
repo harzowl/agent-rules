@@ -1,0 +1,55 @@
+name: Lint
+
+on:
+  workflow_call:
+    inputs:
+      rust_toolchain:
+        description: Rust toolchain version used for linting
+        type: string
+        default: "1.100.1"
+      lint_command:
+        description: Command that runs the repository lint checks
+        type: string
+        default: "tools/check.sh"
+      system_packages:
+        description: Space-separated apt packages needed by the repository
+        type: string
+        default: ""
+      install_cargo_deny:
+        description: Install cargo-deny before running the lint command
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ inputs.rust_toolchain }}
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: taiki-e/install-action@v2
+        if: ${{ inputs.install_cargo_deny }}
+        with:
+          tool: cargo-deny
+
+      - name: Install system packages
+        if: ${{ inputs.system_packages != '' }}
+        run: sudo apt-get update && sudo apt-get install -y ${{ inputs.system_packages }}
+
+      - run: ${{ inputs.lint_command }}

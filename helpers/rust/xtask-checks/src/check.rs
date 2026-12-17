@@ -1,0 +1,320 @@
+//! Repository scan loop and failure accumulation.
+
+use std::collections::hash_map::DefaultHasher;
+use std::collections::{HashMap, HashSet};
+use std::fs;
+use std::hash::{Hash, Hasher};
+use std::path::{Path, PathBuf};
+
+use proc_macro2::TokenStream;
+use quote::ToTokens;
+use syn::spanned::Spanned;
+
+use crate::api;
+use crate::config::Config;
+use crate::consts;
+use crate::docs;
+use crate::scalability;
+use crate::shadows;
+use crate::spacing;
+use crate::tokens::{
+    contains_clippy_suppression, contains_unsafe, flatten, is_crate_root, is_test_support,
+    max_brace_depth,
+};
+
+/// Runs every configured repository check.
+pub(crate) fn run(config: &Config) -> Vec<String> {
+    let mut check = Check::new(config);
+
+    for root in &config.roots {
+        check.walk(root);
+    }
+
+    let shadows = std::mem::take(&mut check.shadows);
+
+    for failure in shadows.finish() {
+        check.fail(&failure.path, failure.line, failure.message);
+    }
+
+    check.failures
+}
+
+/// Accumulated failures and duplicate windows for one repository scan.
+struct Check<'a> {
+    /// Active run configuration.
+    config: &'a Config,
+
+    /// Formatted `path:line: message` entries.
+    failures: Vec<String>,
+
+    /// Token windows seen so far, keyed by their hash.
+    windows: HashMap<u64, Vec<Window>>,
+
+    /// Hashes of duplicate runs already reported.
+    reported: HashSet<u64>,
+
+    /// Shadow mapping tables and generated-value branches.
+    shadows: shadows::Scanner,
+}
+
+/// One token window recorded for duplicate detection.
+struct Window {
+    /// File that contains the window.
+    path: PathBuf,
+
+    /// Line where the window starts.
+    line: usize,
+
+    /// Flattened token text.
+    tokens: Vec<String>,
+}
+
+impl<'a> Check<'a> {
+    /// Builds a scanner for one configured run.
+    fn new(config: &'a Config) -> Self {
+        Self {
+            config,
+            failures: Vec::new(),
+            windows: HashMap::new(),
+            reported: HashSet::new(),
+            shadows: shadows::Scanner::new(&config.generated_spellings),
+        }
+    }
+
+    /// Walks a directory and checks every Rust source file under it.
+    fn walk(&mut self, dir: &Path) {
+        let Ok(entries) = fs::read_dir(dir) else {
+            return;
+        };
+
+        for entry in entries.flatten() {
+            let path = entry.path();
+
+            if path.is_dir() {
+                if path.file_name().and_then(|name| name.to_str()) != Some("target") {
+                    self.walk(&path);
+                }
+            } else if path.extension().and_then(|ext| ext.to_str()) == Some("rs") {
+                self.file(&path);
+            }
+        }
+    }
+
+    /// Runs every per-file check: size, safety, docs, spacing, shapes and duplicates.
+    fn file(&mut self, path: &Path) {
+        let Ok(text) = fs::read_to_string(path) else {
+            return;
+        };
+
+        let lines = text.lines().filter(|line| !line.trim().is_empty()).count();
+
+        if lines > self.config.max_file_lines {
+            self.fail(
+                path,
+                1,
+                format!(
+                    "{lines} non-blank lines, limit {}",
+                    self.config.max_file_lines
+                ),
+            );
+        }
+
+        if is_crate_root(path) && !text.contains("#![deny(unsafe_code)]") {
+            self.fail(path, 1, "crate root is missing #![deny(unsafe_code)]");
+        }
+
+        if contains_clippy_suppression(&text) {
+            self.fail(
+                path,
+                1,
+                "clippy allows and expects are forbidden; fix the code",
+            );
+        }
+
+        let Ok(parsed) = syn::parse_file(&text) else {
+            self.fail(path, 1, "could not parse Rust source");
+            return;
+        };
+
+        if contains_unsafe(parsed.to_token_stream()) {
+            self.unsafe_justified(path, &text);
+        }
+
+        if !is_test_support(path) {
+            for (line, message) in docs::failures(&parsed) {
+                self.fail(path, line, message);
+            }
+        }
+
+        self.block_spacing(path, &parsed);
+        self.items(path, &parsed.items);
+        self.duplicates(path, &text);
+        self.parsed_rules(path, &parsed);
+
+        for (line, message) in spacing::failures(&text) {
+            self.fail(path, line, message);
+        }
+    }
+
+    /// Runs API, scalability, constant and shadow rules on one parsed file.
+    fn parsed_rules(&mut self, path: &Path, parsed: &syn::File) {
+        let test_support = is_test_support(path);
+
+        if self.config.check_api {
+            for violation in api::failures(parsed, test_support) {
+                self.fail(path, violation.line, violation.message);
+            }
+        }
+
+        let scalability_test_support = test_support
+            || self
+                .config
+                .scalability_exempt_prefixes
+                .iter()
+                .any(|prefix| path.starts_with(prefix));
+
+        for violation in scalability::failures(parsed, scalability_test_support) {
+            self.fail(path, violation.line, violation.message);
+        }
+
+        for violation in consts::failures(parsed) {
+            self.fail(path, violation.line, violation.message);
+        }
+
+        if !test_support {
+            self.shadows.file(path, parsed);
+        }
+    }
+
+    /// Requires blank lines around a statement-level `match` block.
+    fn block_spacing(&mut self, path: &Path, file: &syn::File) {
+        for (line, message) in spacing::statement_failures(file) {
+            self.fail(path, line, message);
+        }
+    }
+
+    /// Requires a justification for every file that uses `unsafe`.
+    fn unsafe_justified(&mut self, path: &Path, text: &str) {
+        if !text.contains("#[allow(unsafe_code)]") {
+            self.fail(path, 1, "unsafe needs #[allow(unsafe_code)] on the item");
+        }
+
+        if !text.contains("// SAFETY:") {
+            self.fail(path, 1, "unsafe needs a // SAFETY: comment");
+        }
+    }
+
+    /// Checks the shape rules for the items in one module.
+    fn items(&mut self, path: &Path, items: &[syn::Item]) {
+        for item in items {
+            match item {
+                syn::Item::Fn(function) => self.function(path, function),
+                syn::Item::Mod(module) => {
+                    if let Some((_, items)) = &module.content {
+                        self.items(path, items);
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+
+    /// Checks function length and brace nesting.
+    fn function(&mut self, path: &Path, function: &syn::ItemFn) {
+        let span = function.span();
+        let line = span.start().line;
+        let lines = span.end().line.saturating_sub(line) + 1;
+
+        if lines > self.config.max_function_lines {
+            self.fail(
+                path,
+                line,
+                format!("function {} is {lines} lines", function.sig.ident),
+            );
+        }
+
+        let nesting = max_brace_depth(function.to_token_stream());
+
+        if nesting > self.config.max_nesting {
+            self.fail(
+                path,
+                line,
+                format!("function {} nests {nesting} braces", function.sig.ident),
+            );
+        }
+    }
+
+    /// Reports repeated token windows inside and across files.
+    fn duplicates(&mut self, path: &Path, text: &str) {
+        let Ok(stream) = text.parse::<TokenStream>() else {
+            return;
+        };
+
+        let mut tokens = Vec::new();
+        flatten(stream, &mut tokens);
+
+        if tokens.len() < self.config.duplicate_run {
+            return;
+        }
+
+        for window in tokens.windows(self.config.duplicate_run) {
+            let identifiers = window.iter().filter(|token| token.ident).count();
+
+            if identifiers < self.config.min_identifiers {
+                continue;
+            }
+
+            let values = window.iter().map(|token| token.text.clone()).collect();
+            self.record(path, window[0].line, values);
+        }
+    }
+
+    /// Records one token window and reports it when the same run already exists.
+    fn record(&mut self, path: &Path, line: usize, tokens: Vec<String>) {
+        let mut hasher = DefaultHasher::new();
+
+        for token in &tokens {
+            token.hash(&mut hasher);
+        }
+
+        let hash = hasher.finish();
+
+        if self.reported.contains(&hash) {
+            return;
+        }
+
+        if let Some(existing) = self.windows.get(&hash) {
+            for window in existing {
+                if window.tokens != tokens {
+                    continue;
+                }
+
+                self.reported.insert(hash);
+                self.fail(
+                    path,
+                    line,
+                    format!(
+                        "duplicate {}-token run also at {}:{}",
+                        self.config.duplicate_run,
+                        window.path.display(),
+                        window.line
+                    ),
+                );
+                return;
+            }
+        }
+
+        let window = Window {
+            path: path.to_path_buf(),
+            line,
+            tokens,
+        };
+        self.windows.entry(hash).or_default().push(window);
+    }
+
+    /// Records one failure for a file and line.
+    fn fail(&mut self, path: &Path, line: usize, message: impl Into<String>) {
+        self.failures
+            .push(format!("{}:{line}: {}", path.display(), message.into()));
+    }
+}

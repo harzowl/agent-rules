@@ -1,0 +1,42 @@
+# Git, issues and pull requests
+
+## Issues
+
+- Create issues the way a human does: same forms, titles and labels. There is no AI-only label or format.
+- At the start and end of a task, read the issue that covers the work, update it, and close it only when its exit test passes.
+- Each pull request names the issue it advances: the body starts with `Closes #<issue>` when the issue is done, or `Part of #<issue>` while work remains.
+- Issues and pull requests are public records. Write them so any user can reproduce and understand them. See [security](security.md) for what never belongs in a public issue.
+
+## Branches
+
+- Branch from the default branch: `<type>/<issue>-<slug>`, for example `feat/42-add-reader`.
+- The slug is lowercase words separated by hyphens.
+- Do not push to the default branch or protected branches. Open a pull request instead.
+- Branch types: `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `research`, `style`, `test`.
+
+## Pull requests
+
+- Open a pull request and continue with independent work. Merge with a rebase merge, never a squash or merge commit.
+- Do not wait on CI with sleep loops. Continue with independent work; the harness reports completion.
+- Merge only when the hosted checks pass. A pull request that closes an issue is merged only when the issue's done condition is met. A partial pull request says `Part of #<issue>` and leaves the issue open.
+- Auto-merge is disabled; merge the pull request yourself once the checks are green.
+
+## Commits
+
+- Do not commit until the user confirms the change works. Present the change and wait, unless the user explicitly authorized autonomous commits for the task.
+- Once approved, split the work into atomic commits.
+- Plan the commit list before writing code. Each commit has one purpose, one `type(scope)` and a file set you can describe without the word "and".
+- Every commit builds and passes its own tests on its own. Never make a later commit repair an earlier one in the same series.
+- Keep the file set narrow. A commit that touches several crates is a signal to split. The only exceptions are a coordinated interface change (the signature plus every caller in one step), a workspace-wide rename, or a dependency that the same change requires.
+- Never bundle:
+  - two subsystems;
+  - a feature with an unrelated refactor or cleanup;
+  - formatting with behaviour;
+  - a dependency bump with feature work that does not need it;
+  - a feature with the test that exercises it, when the feature can land first;
+  - docs or generated records with code, when they can follow.
+- Put tests with the behaviour they prove. Put documentation in its own `docs:` commit and generated records in their own `chore:` commit.
+- A commit touching dozens of files is presumed non-atomic. Split it, or justify each file group in the body.
+- Before committing, run `git diff --cached --stat`. If the staged paths span unrelated subsystems or concerns, unstage everything and split until each staged group answers one question.
+- When a change needs several layers, stack the commits in dependency order: data, domain, host integration, tests, docs, records. Each layer lands buildable.
+- Commit message format: `type(scope): description`, 72 characters max. The scope names the area, not the repository. The body is required; say why, not what.

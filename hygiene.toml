@@ -1,0 +1,11 @@
+# Hygiene scan configuration for this repository.
+
+[rules]
+# The deny list itself contains the forbidden terms.
+exclude = ["hygiene.toml"]
+# Extra regular expressions to reject.
+patterns = []
+
+[deny]
+# Terms specific to consumer repositories must not enter the shared tree.
+terms = ["OpenFNV", "Fallout", "New Vegas", "Gamebryo", "xNVSE"]

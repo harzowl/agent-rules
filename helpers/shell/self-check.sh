@@ -1,0 +1,17 @@
+#!/usr/bin/env sh
+set -eu
+
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+
+helpers/shell/format.sh --check
+python3 helpers/python/hygiene.py --config hygiene.toml
+python3 -m unittest discover -s helpers/python/tests
+
+export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$root/target/xtask-checks}"
+rust_manifest=helpers/rust/xtask-checks/Cargo.toml
+
+cargo fmt --manifest-path "$rust_manifest" -- --check
+cargo test --manifest-path "$rust_manifest"
+cargo clippy --manifest-path "$rust_manifest" --all-targets -- -D warnings
+cargo run --quiet --manifest-path "$rust_manifest" -- check --root helpers/rust/xtask-checks/src

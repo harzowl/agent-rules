@@ -1,0 +1,31 @@
+name: Hygiene
+
+on:
+  workflow_call:
+    inputs:
+      script_path:
+        description: Path to hygiene.py in the repository
+        type: string
+        default: "docs/agent-rules/helpers/python/hygiene.py"
+      config_path:
+        description: Path to the hygiene configuration
+        type: string
+        default: "hygiene.toml"
+
+permissions:
+  contents: read
+
+jobs:
+  hygiene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Run hygiene scan
+        env:
+          HYGIENE_SCRIPT: ${{ inputs.script_path }}
+          HYGIENE_CONFIG: ${{ inputs.config_path }}
+        run: python3 "$HYGIENE_SCRIPT" --config "$HYGIENE_CONFIG"
