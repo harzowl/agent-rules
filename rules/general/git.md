@@ -1,9 +1,17 @@
 # Git, issues and pull requests
 
+## Before git operations
+
+- Read this file before creating or switching branches, committing, merging or opening pull requests.
+- Check the current branch name and its issue link before starting work. Do not rely on a pre-push hook or hosted check to catch a branch or issue mistake later.
+- If the repository provides a branch check, run it when creating the branch as well as before pushing.
+- If the work has no issue yet, follow the issue rules below before creating the branch.
+
 ## Issues
 
 - Create issues the way a human does: same forms, titles and labels. There is no AI-only label or format.
 - At the start and end of a task, read the issue that covers the work, update it, and close it only when its exit test passes.
+- Every branch names an existing issue. If no issue exists for the work, create one with the repository's issue forms, titles and labels before branching. If you cannot create one, ask the user for the issue number. Never omit the issue number or invent a placeholder.
 - Each pull request names the issue it advances: the body starts with `Closes #<issue>` when the issue is done, or `Part of #<issue>` while work remains.
 - Issues and pull requests are public records. Write them so any user can reproduce and understand them. See [security](security.md) for what never belongs in a public issue.
 
@@ -12,6 +20,7 @@
 - Branch from the default branch: `<type>/<issue>-<slug>`, for example `feat/42-add-reader`.
 - The slug is lowercase words separated by hyphens.
 - Do not push to the default branch or protected branches. Open a pull request instead.
+- Do not commit or merge directly onto the default branch locally either, unless the user explicitly asks for a local preview. A requested local preview stays local, is never pushed, and does not replace the pull request path.
 - Branch types: `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `research`, `style`, `test`.
 
 ## Pull requests
