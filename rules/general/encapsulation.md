@@ -6,4 +6,4 @@ Bounded services, workers and queues expose a builder as their public constructi
 
 ## Do not expose implementation constants
 
-Defaults, retry counts, queue capacities, cache limits, timeouts, tuning values and internal asset paths stay private to their owner. Expose behavior, a defaulted builder, a `Default` policy or metrics instead. Public constants are reserved for immutable public format or domain contracts and typed value identities, such as wire signatures, save extensions and versions, game or data layout constants, `ZERO`, `IDENTITY`, `ALL` and similar.
+Defaults, retry counts, queue capacities, cache limits, timeouts, tuning values, layout facts and internal asset paths stay private to their owner or behind owner methods. Expose behavior, a defaulted builder, a `Default` policy or metrics instead. Do not expose free public constants. Type-owned associated constants are limited to immutable value identities such as `ZERO`, `IDENTITY`, `ALL`, generated metadata and wire signatures.
