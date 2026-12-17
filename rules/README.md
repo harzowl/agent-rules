@@ -1,6 +1,6 @@
 # Shared rules index
 
-Read the rules that apply to the work. For a Rust workspace with Python tools, shell helpers and Nix, read these in order:
+Read the rules that apply to the work. Before creating or switching branches, committing, merging or opening pull requests, read [`general/git.md`](general/git.md); it includes the branch and issue pre-flight checks. For a Rust workspace with Python tools, shell helpers and Nix, read these in order:
 
 ## General
 
