@@ -22,6 +22,7 @@ Every rule, list and constant has one canonical home. Everything else links to i
 - Do not copy a list into code and config. Generate one from the other.
 - Do not duplicate an enum or constant across crates. Define it once and re-export.
 - If a check can enforce a rule, enforce it once in the repository check command or CI instead of restating it in prose.
+- Design docs and code comments that state counts, required files, defaults or limits are updated in the change that alters the fact, or link the owning source instead of restating it.
 
 Two copies drift. One source cannot.
 
