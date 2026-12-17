@@ -24,6 +24,7 @@ Review under the documentation rules, reading each affected page as a whole as a
 - Check that the change does not add another copy of a rule, list or example; link to its canonical home instead.
 - Fit new text into its existing section, replace superseded text and remove contradictions or change narration.
 - Verify names, links, examples and claims against the resulting code and checks; do not document enforcement or behaviour that does not exist.
+- When a change adds, promotes or amends a rule, apply [rule placement](rule-placement.md#adding-promoting-and-amending-rules) to the complete rule set.
 
 ## Agent-authored changes
 
