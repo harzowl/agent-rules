@@ -36,7 +36,6 @@
 - If a warning is real but out of scope, open an issue with the command, full output and commit, then link it from the change.
 - Do not suppress a warning or bypass a check to make it pass.
 
-## Approval and phases
+## Approval
 
 - Do not commit until the user confirms the change works. Present the change and wait, unless the user explicitly authorized autonomous commits for the task.
-- End every phase with a concrete user test list and a note on how it moves toward the working goal. Wait for approval before starting the next phase.

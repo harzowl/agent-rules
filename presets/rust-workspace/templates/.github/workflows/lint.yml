@@ -13,7 +13,30 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      docs_only: ${{ steps.filter.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          predicate-quantifier: every
+          filters: |
+            docs_only:
+              - '**/*.md'
+              - 'docs/**'
+              - 'LICENSE'
+              - '.github/ISSUE_TEMPLATE/**'
+
   lint:
+    needs: changes
+    if: ${{ always() && (github.event_name != 'pull_request' || needs.changes.outputs.docs_only != 'true') }}
+    permissions:
+      contents: read
     uses: harzowl/agent-rules/.github/workflows/lint.yml@{{AGENT_RULES_REF}}
     with:
       lint_command: tools/check.sh
