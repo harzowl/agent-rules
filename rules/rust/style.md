@@ -13,7 +13,7 @@
 - Do not use numbered generic names for fields or enum data, such as `row0`, `layer_1` or `parameter_2`. Use an ordinal word such as `first_row` or a role name. The repository check rejects digits in field names.
 - Public functions take unit wrapper types instead of bare scalars for values with units.
 - Do not write separate constants for values that form a closed set, such as indices or codes. Use an enum with `index` and `from_index` conversions. Keep plain constants for independent limits, masks and bit flags. The repository check rejects variant-like constant groups.
-- No magic numbers inline. Name masks, limits and bit flags in a `const` with a doc comment, or wrap them in a newtype with named accessors. Constants inline, so there is no runtime cost.
+- No magic numbers inline. Name masks, limits and bit flags in a private or owner-scoped `const` with a doc comment, or wrap them in a newtype with named accessors. Do not expose free public constants; follow [encapsulation](../general/encapsulation.md). Constants inline, so there is no runtime cost.
 - No `#[allow(clippy::...)]` or `#[expect(clippy::...)]`. If clippy complains, fix the code. The repository check rejects both.
 - `Result` with typed errors at boundaries. No panics for bad input.
 - Borrow instead of cloning. Take `&str` rather than `String` in APIs.
