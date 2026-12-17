@@ -14,6 +14,7 @@ fn main() -> std::process::ExitCode {
         Ok(config) => config,
         Err(error) => {
             eprintln!("{error}");
+
             return std::process::ExitCode::FAILURE;
         }
     };
@@ -22,6 +23,7 @@ fn main() -> std::process::ExitCode {
 
     if failures.is_empty() {
         println!("agent-rules-check: ok");
+
         return std::process::ExitCode::SUCCESS;
     }
 
@@ -63,22 +65,27 @@ fn apply_option(
     match args[index].as_str() {
         "--root" => {
             roots.push(PathBuf::from(option_value(args, index, "--root")?));
+
             Ok(index + 2)
         }
         "--max-file-lines" => {
             config.max_file_lines = number(args, index, "--max-file-lines")?;
+
             Ok(index + 2)
         }
         "--max-function-lines" => {
             config.max_function_lines = number(args, index, "--max-function-lines")?;
+
             Ok(index + 2)
         }
         "--max-nesting" => {
             config.max_nesting = number(args, index, "--max-nesting")?;
+
             Ok(index + 2)
         }
         "--no-api" => {
             config.check_api = false;
+
             Ok(index + 1)
         }
         other => Err(format!("unknown option '{other}'\n{}", usage())),

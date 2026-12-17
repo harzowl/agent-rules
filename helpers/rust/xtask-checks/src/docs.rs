@@ -21,6 +21,7 @@ pub(crate) fn failures(file: &syn::File) -> Vec<(usize, String)> {
     };
 
     checker.visit_file(file);
+
     checker.failures
 }
 
@@ -36,6 +37,7 @@ impl Checker {
         let Some(text) = doc_text(attrs) else {
             self.failures
                 .push((span.start().line, format!("{kind} has no documentation")));
+
             return;
         };
 

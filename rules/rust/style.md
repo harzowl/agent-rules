@@ -1,5 +1,7 @@
 # Rust style
 
+- Blank lines separate ideas and nested blocks. Put a blank line before a doc comment or outer attribute that starts a new item, field or section, and before a statement-level block or `let` when another statement precedes it. The repository check enforces this.
+- Put a blank line before a `return` statement or a block's trailing expression when another statement precedes it. For example, the line after `let handle = images.add(image);` before `Some(handle)` needs a blank line. The repository check enforces this.
 - Model closed sets as enums and handle them with `match`. Do not pass strings or raw integers through the codebase.
 - Use newtypes for IDs, units and indices that could be swapped silently.
 - Name every structure. Every field has a name, including single-field newtypes (`pub struct FormId { raw: u32 }`). No tuple structs, tuple enum variants or anonymous tuples in public APIs or stored data. A local tuple is fine when a name adds nothing.

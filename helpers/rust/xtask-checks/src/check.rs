@@ -133,6 +133,7 @@ impl<'a> Check<'a> {
 
         let Ok(parsed) = syn::parse_file(&text) else {
             self.fail(path, 1, "could not parse Rust source");
+
             return;
         };
 
@@ -300,6 +301,7 @@ impl<'a> Check<'a> {
                         window.line
                     ),
                 );
+
                 return;
             }
         }

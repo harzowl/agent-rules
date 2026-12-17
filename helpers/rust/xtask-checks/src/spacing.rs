@@ -54,6 +54,7 @@ pub(crate) fn statement_failures(file: &syn::File) -> Vec<(usize, String)> {
         failures: Vec::new(),
     };
     syn::visit::Visit::visit_file(&mut visitor, file);
+
     visitor.failures
 }
 
@@ -86,6 +87,11 @@ impl<'ast> syn::visit::Visit<'ast> for StatementSpacing {
                     next_start,
                     "put a blank line before this let statement".to_string(),
                 ));
+            } else if is_return_statement_or_tail(next) {
+                self.failures.push((
+                    next_start,
+                    "put a blank line before this return statement".to_string(),
+                ));
             }
         }
 
@@ -108,4 +114,15 @@ fn is_block_statement(statement: &syn::Stmt) -> bool {
             _,
         )
     )
+}
+
+/// A block's trailing expression or an explicit return after another statement.
+fn is_return_statement_or_tail(statement: &syn::Stmt) -> bool {
+    match statement {
+        syn::Stmt::Expr(expression, None) => {
+            !is_block_statement(statement) || matches!(expression, syn::Expr::Return(_))
+        }
+        syn::Stmt::Expr(syn::Expr::Return(_), Some(_)) => true,
+        _ => false,
+    }
 }

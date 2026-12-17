@@ -27,6 +27,7 @@ struct Constant {
 pub(crate) fn failures(file: &syn::File) -> Vec<Violation> {
     let mut violations = Vec::new();
     check_items(&file.items, &mut violations);
+
     violations
 }
 

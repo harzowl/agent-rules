@@ -46,6 +46,42 @@ fn doc_comment_spacing_allows_groups_attributes_and_openers() {
     assert!(spacing_failures(text).is_empty());
 }
 
+fn statement_spacing_messages(text: &str) -> Vec<String> {
+    let file = syn::parse_file(text).expect("parse");
+
+    spacing::statement_failures(&file)
+        .into_iter()
+        .map(|(_, message)| message)
+        .collect()
+}
+
+#[test]
+fn tail_expression_after_a_statement_needs_a_blank_line() {
+    let tight = "fn sample() -> Option<u32> {\n    let value = 1;\n    Some(value)\n}\n";
+    let spaced = "fn sample() -> Option<u32> {\n    let value = 1;\n\n    Some(value)\n}\n";
+
+    assert_eq!(statement_spacing_messages(tight).len(), 1);
+    assert!(statement_spacing_messages(spaced).is_empty());
+}
+
+#[test]
+fn explicit_return_after_a_statement_needs_a_blank_line() {
+    let tight =
+        "fn sample(value: u32) -> u32 {\n    let doubled = value * 2;\n    return doubled;\n}\n";
+    let spaced =
+        "fn sample(value: u32) -> u32 {\n    let doubled = value * 2;\n\n    return doubled;\n}\n";
+
+    assert_eq!(statement_spacing_messages(tight).len(), 1);
+    assert!(statement_spacing_messages(spaced).is_empty());
+}
+
+#[test]
+fn single_expression_block_needs_no_blank_line() {
+    let text = "fn sample() -> Option<u32> {\n    Some(1)\n}\n";
+
+    assert!(statement_spacing_messages(text).is_empty());
+}
+
 fn api_messages(source: &str) -> Vec<String> {
     let file: syn::File = syn::parse_str(source).expect("parse");
 

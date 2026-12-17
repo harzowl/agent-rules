@@ -110,6 +110,7 @@ impl Scanner {
                     existing.line
                 ),
             });
+
             return;
         }
 

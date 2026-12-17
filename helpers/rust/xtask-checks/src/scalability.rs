@@ -18,6 +18,7 @@ pub(crate) fn failures(file: &syn::File, test_support: bool) -> Vec<Violation> {
 
     let mut scanner = Scanner::default();
     scanner.visit_file(file);
+
     scanner.violations
 }
 
