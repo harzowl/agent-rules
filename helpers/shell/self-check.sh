@@ -17,8 +17,18 @@ python3 -m unittest discover -s bootstrap/tests
 
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$root/target/xtask-checks}"
 rust_manifest=helpers/rust/xtask-checks/Cargo.toml
+config_manifest=helpers/rust/agent-config/Cargo.toml
+derive_manifest=helpers/rust/agent-config-derive/Cargo.toml
 
 cargo fmt --manifest-path "$rust_manifest" -- --check
+cargo fmt --manifest-path "$config_manifest" -- --check
+cargo fmt --manifest-path "$derive_manifest" -- --check
 cargo test --manifest-path "$rust_manifest"
+cargo test --manifest-path "$config_manifest"
 cargo clippy --manifest-path "$rust_manifest" --all-targets -- -D warnings
-cargo run --quiet --manifest-path "$rust_manifest" -- check --root helpers/rust/xtask-checks/src
+cargo clippy --manifest-path "$config_manifest" --all-targets -- -D warnings
+cargo clippy --manifest-path "$derive_manifest" --all-targets -- -D warnings
+cargo run --quiet --manifest-path "$rust_manifest" -- check \
+    --root helpers/rust/xtask-checks/src \
+    --root helpers/rust/agent-config/src \
+    --root helpers/rust/agent-config-derive/src
