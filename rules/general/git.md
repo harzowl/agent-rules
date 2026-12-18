@@ -11,6 +11,9 @@
 
 - Create issues the way a human does: same forms, titles and labels. There is no AI-only label or format.
 - At the start and end of a task, read the issue that covers the work, update it, and close it only when its exit test passes.
+- Track every gap you discover or defer. Resolve it in the task or record it in an open issue before finishing, using an existing issue or a linked follow-up issue. A gap includes a missing capability, an unaddressed edge case, deferred verification, temporary code awaiting replacement, or a finding explicitly left out of scope.
+- Do not close an issue while gaps from its scope, acceptance criteria or discussion remain open. Move them to linked follow-up issues first, and name where they are tracked in the closing comment.
+- State any remaining gaps and their issue references in the final task or pull request summary.
 - Every branch names an existing issue. If no issue exists for the work, create one with the repository's issue forms, titles and labels before branching. If you cannot create one, ask the user for the issue number. Never omit the issue number or invent a placeholder.
 - Each pull request names the issue it advances: the body starts with `Closes #<issue>` when the issue is done, or `Part of #<issue>` while work remains.
 - Issues and pull requests are public records. Write them so any user can reproduce and understand them. See [security](security.md) for what never belongs in a public issue.
