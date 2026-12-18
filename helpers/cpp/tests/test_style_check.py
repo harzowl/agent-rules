@@ -120,6 +120,18 @@ void sample(int parameter_2, int height);
         self.assertTrue(any("parameter_2" in message for message in found))
         self.assertEqual(len(found), 2)
 
+    def test_function_calls_with_numbered_arguments_pass(self) -> None:
+        source = """\
+int sample(int value) {
+    int value2 = value;
+    std::memcpy(destination, source, value2);
+
+    return static_cast<int>(std::floor(value2));
+}
+"""
+
+        self.assertEqual(messages(source), [])
+
 
 class LayoutTests(unittest.TestCase):
     """Check duplicate structure layout detection."""

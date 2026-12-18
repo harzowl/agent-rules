@@ -310,7 +310,30 @@ def _previous_allows_function_name(previous: Token | None) -> bool:
             "catch",
         }
 
-    return previous.text in {"*", "&", "&&", "::", ">", ">>", "~"}
+    return previous.text in {"*", "&", "&&", ">", ">>", "~"}
+
+
+def _function_declaration_context(tokens: list[Token], name_index: int) -> bool:
+    chain_start = name_index
+    qualified = False
+
+    while (
+        chain_start >= 2
+        and tokens[chain_start - 1].text == "::"
+        and tokens[chain_start - 2].kind == "ident"
+    ):
+        chain_start -= 2
+        qualified = True
+
+    previous = tokens[chain_start - 1] if chain_start > 0 else None
+
+    if not _previous_allows_function_name(previous):
+        return False
+
+    if qualified and previous is not None and previous.kind == "punct":
+        return False
+
+    return True
 
 
 def _numbered_parameter_names(path: str, tokens: list[Token]) -> list[Failure]:
@@ -328,9 +351,7 @@ def _numbered_parameter_names(path: str, tokens: list[Token]) -> list[Failure]:
         if name_token.text in _CONTROL_CALL_NAMES:
             continue
 
-        previous = tokens[index - 2] if index >= 2 else None
-
-        if not _previous_allows_function_name(previous):
+        if not _function_declaration_context(tokens, index - 1):
             continue
 
         close = matching_close(tokens, index)
