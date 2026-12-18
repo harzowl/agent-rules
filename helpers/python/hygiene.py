@@ -91,6 +91,7 @@ def candidate_files(root: Path) -> list[str]:
         return fallback_files(root)
 
     names = [name for name in result.stdout.decode("utf-8").split("\0") if name]
+
     return sorted(names)
 
 
@@ -121,6 +122,7 @@ def find_failures(root: Path, config: Config) -> list[Failure]:
             continue
 
         path = root / relative
+
         try:
             data = path.read_bytes()
         except OSError:
@@ -130,6 +132,7 @@ def find_failures(root: Path, config: Config) -> list[Failure]:
             continue
 
         text = data.decode("utf-8", "replace")
+
         failures.extend(scan_text(relative, text, config, deny_patterns))
 
     return failures
@@ -176,12 +179,15 @@ def scan_text(
 def main(argv: list[str] | None = None) -> int:
     """Runs the hygiene scan and returns a process exit code."""
     parser = argparse.ArgumentParser(description=__doc__)
+
     parser.add_argument("--root", default=".", help="repository root to scan")
     parser.add_argument("--config", default="hygiene.toml", help="hygiene config path")
+
     args = parser.parse_args(argv)
 
     root = Path(args.root).resolve()
     config_path = Path(args.config)
+
     if not config_path.is_absolute():
         config_path = root / config_path
 
@@ -193,9 +199,11 @@ def main(argv: list[str] | None = None) -> int:
 
     if failures:
         print(f"hygiene: {len(failures)} finding(s)", file=sys.stderr)
+
         return 1
 
     print("hygiene: ok")
+
     return 0
 
 

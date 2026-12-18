@@ -16,9 +16,12 @@ class HygieneTests(unittest.TestCase):
         failures = scan_text("notes.md", text, Config())
 
         kinds = [failure.kind for failure in failures]
+
         self.assertIn("local_path", kinds)
         self.assertIn("credential", kinds)
+
         rendered = "\n".join(failure.render() for failure in failures)
+
         self.assertNotIn("alice", rendered)
         self.assertNotIn(token, rendered)
 
@@ -34,6 +37,7 @@ class HygieneTests(unittest.TestCase):
     def test_config_exclude_skips_matching_file(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
+
             (root / "keep.md").write_text("clean text\n", encoding="utf-8")
             (root / "secret.md").write_text("/" + "home/alice/x\n", encoding="utf-8")
             (root / "hygiene.toml").write_text(
@@ -42,11 +46,13 @@ class HygieneTests(unittest.TestCase):
 
             config = load_config(root / "hygiene.toml")
             failures = find_failures(root, config)
+
             self.assertEqual(failures, [])
 
     def test_clean_repository_passes(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
+
             (root / "README.md").write_text("A shared rule.\n", encoding="utf-8")
             self.assertEqual(find_failures(root, Config()), [])
 

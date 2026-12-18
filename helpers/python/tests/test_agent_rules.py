@@ -32,6 +32,7 @@ class PushRefValidationTest(unittest.TestCase):
             "check-refs",
             f"refs/heads/feat/42-add-reader {ZERO} refs/heads/feat/42-add-reader {ZERO}\n",
         )
+
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stderr, "")
 
@@ -42,6 +43,7 @@ class PushRefValidationTest(unittest.TestCase):
                     "check-refs",
                     f"refs/heads/{branch} {ZERO} refs/heads/{branch} {ZERO}\n",
                 )
+
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn(f"push blocked: {branch} is protected", result.stderr)
 
@@ -52,6 +54,7 @@ class PushRefValidationTest(unittest.TestCase):
                     "check-refs",
                     f"refs/heads/{branch} {ZERO} refs/heads/{branch} {ZERO}\n",
                 )
+
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("must match <type>/<issue>-<slug>", result.stderr)
 
@@ -61,6 +64,7 @@ class PushRefValidationTest(unittest.TestCase):
             f"refs/tags/v1.0 {ZERO} refs/tags/v1.0 {ZERO}\n"
         )
         result = run_helper("check-refs", refs)
+
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_one_bad_ref_blocks_the_whole_push(self) -> None:
@@ -69,6 +73,7 @@ class PushRefValidationTest(unittest.TestCase):
             f"refs/heads/main {ZERO} refs/heads/main {ZERO}\n"
         )
         result = run_helper("check-refs", refs)
+
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("push blocked: main is protected", result.stderr)
 
@@ -77,6 +82,7 @@ class PushRefValidationTest(unittest.TestCase):
             "check-push",
             f"refs/heads/main {ZERO} refs/heads/main {ZERO}\n",
         )
+
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("push blocked: main is protected", result.stderr)
 

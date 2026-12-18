@@ -28,6 +28,7 @@ def files(root: Path) -> list[str]:
         check=True,
         capture_output=True,
     )
+
     return [path for path in result.stdout.decode("utf-8").split("\0") if path]
 
 
@@ -39,6 +40,7 @@ def detect(paths: list[str]) -> list[str]:
 
     if "Cargo.toml" in names:
         found.add("rust")
+
     if (
         names & PYTHON_MARKERS
         or any(
@@ -47,12 +49,16 @@ def detect(paths: list[str]) -> list[str]:
         or ".py" in suffixes
     ):
         found.add("python")
+
     if names & CPP_MARKERS or suffixes & CPP_SUFFIXES:
         found.add("c")
+
     if "CMakeLists.txt" in names:
         found.add("cmake")
+
     if "Makefile" in names:
         found.add("make")
+
     if "meson.build" in names:
         found.add("meson")
 
@@ -63,9 +69,11 @@ def main(argv: list[str]) -> int:
     """Print the detected markers separated by spaces."""
     if len(argv) != 2:
         print("usage: detect_languages.py ROOT", file=sys.stderr)
+
         return 2
 
     print(" ".join(detect(files(Path(argv[1])))))
+
     return 0
 
 

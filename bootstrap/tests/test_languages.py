@@ -36,6 +36,7 @@ class DetectLanguagesTest(unittest.TestCase):
             "Makefile",
             "meson.build",
         ]
+
         self.assertEqual(
             detect_languages.detect(paths),
             ["c", "cmake", "make", "meson", "python", "rust"],
@@ -55,6 +56,7 @@ class RenderFlakeTest(unittest.TestCase):
 
     def test_no_languages_has_no_rust(self) -> None:
         result = render_flake.render(self.template, set())
+
         self.assertIn('description = "Development shell";', result)
         self.assertIn("taplo", result)
         self.assertNotIn("rust", result)
@@ -64,6 +66,7 @@ class RenderFlakeTest(unittest.TestCase):
 
     def test_rust_and_python(self) -> None:
         result = render_flake.render(self.template, {"rust", "python"})
+
         self.assertIn('description = "Rust and Python development shell";', result)
         self.assertIn("rust-overlay", result)
         self.assertIn('rust-bin.stable."1.100.1".default', result)
@@ -72,6 +75,7 @@ class RenderFlakeTest(unittest.TestCase):
 
     def test_cpp_build_markers(self) -> None:
         result = render_flake.render(self.template, {"c", "cmake", "make", "meson"})
+
         self.assertIn('description = "C/C++ development shell";', result)
         self.assertIn("stdenv.cc", result)
         self.assertIn("cmake", result)
