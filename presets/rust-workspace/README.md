@@ -1,12 +1,18 @@
 # rust-workspace preset
 
-Preset for a Rust workspace with Python tools, shell helpers and an optional Nix dev shell.
+Preset for a workspace with Rust, Python and C/C++ tooling, shell helpers and an optional Nix dev shell.
 
-Bootstrap wires the shared rules for general, Rust, Python, shell and Nix work and adds:
+Bootstrap detects languages from the repository's tracked and untracked non-ignored files, then renders the dev shell from that result. It adds:
 
 - `tools/format.sh` and `tools/check.sh` wrappers that call the shared helpers;
 - `.githooks/pre-commit` and `.githooks/pre-push`, including the blocking agent-rules pin check;
 - PR workflow callers for format, lint and tests plus the weekly outdated-pin caller;
-- generic issue templates, formatter and editor configuration, a toolchain pin and a minimal dev-shell template.
+- generic issue templates, formatter and editor configuration.
 
-Templates are copied only when the target path does not already exist. Existing files are never overwritten. The managed block in `AGENTS.md` is replaced on re-runs.
+Language-specific files are added only when their markers are present:
+
+- Rust (`Cargo.toml`): the Rust toolchain pin, the cargo check script and the tests workflow;
+- Python: the `ruff` formatter;
+- C/C++: the C/C++ compiler, plus `cmake`, `gnumake` or `meson` and `ninja` when their build files exist.
+
+The tests workflow is omitted for C/C++ and Python until the repository has a test command, because guessing one would document behaviour that does not exist. Templates are copied only when the target path does not already exist. Existing files are never overwritten. The managed block in `AGENTS.md` is replaced on re-runs.

@@ -69,25 +69,52 @@ sed "s|{{AGENT_RULES_REF}}|$rev|g; s|{{AGENT_RULES_PATH}}|$submodule_path|g" \
     "$preset_dir/AGENTS.section.md" >"$section_tmp"
 python3 "$script_dir/merge_agents.py" "$target/AGENTS.md" "$section_tmp"
 
+languages=$(python3 "$script_dir/detect_languages.py" "$target")
+
+copy_template() {
+    source=$1
+    rel=$2
+    dest="$target/$rel"
+
+    if [ -e "$dest" ]; then
+        echo "skip existing $rel"
+        return 0
+    fi
+
+    mkdir -p "$(dirname -- "$dest")"
+    if [ "$rel" = "flake.nix" ]; then
+        # shellcheck disable=SC2086
+        python3 "$script_dir/render_flake.py" "$source" "$dest" $languages
+    else
+        sed "s|{{AGENT_RULES_REF}}|$rev|g; s|{{AGENT_RULES_PATH}}|$submodule_path|g" \
+            "$source" >"$dest"
+    fi
+    if [ -x "$source" ]; then
+        chmod +x "$dest"
+    fi
+    echo "created $rel"
+}
+
 if [ -d "$preset_dir/templates" ]; then
     (
         cd "$preset_dir/templates"
-        find . -type f -print
+        find . -path './rust' -prune -o -type f -print
     ) | while IFS= read -r rel; do
         rel=${rel#./}
-        dest="$target/$rel"
-        if [ -e "$dest" ]; then
-            echo "skip existing $rel"
-            continue
-        fi
-        mkdir -p "$(dirname -- "$dest")"
-        sed "s|{{AGENT_RULES_REF}}|$rev|g; s|{{AGENT_RULES_PATH}}|$submodule_path|g" \
-            "$preset_dir/templates/$rel" >"$dest"
-        if [ -x "$preset_dir/templates/$rel" ]; then
-            chmod +x "$dest"
-        fi
-        echo "created $rel"
+        copy_template "$preset_dir/templates/$rel" "$rel"
     done
+
+    case " $languages " in
+        *" rust "*)
+            (
+                cd "$preset_dir/templates/rust"
+                find . -type f -print
+            ) | while IFS= read -r rel; do
+                rel=${rel#./}
+                copy_template "$preset_dir/templates/rust/$rel" "$rel"
+            done
+            ;;
+    esac
 fi
 
 for source in "$repo_root/helpers/shell/hooks"/*; do
