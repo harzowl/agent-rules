@@ -33,7 +33,7 @@ docs/agent-rules/helpers/shell/agent-rules status
 docs/agent-rules/helpers/shell/agent-rules update
 ```
 
-The pre-push hook blocks a push when the pinned submodule is behind this repository's `main` and refuses to pass when the upstream ref cannot be read.
+The pre-push hook calls `helpers/shell/agent-rules check-push`. That shared helper blocks pushes to protected branches (`main`/`master`), rejects branches that do not match `<type>/<issue>-<slug>`, blocks a stale agent-rules pin, and refuses to pass when the upstream ref cannot be read.
 
 ## Self-hosting
 

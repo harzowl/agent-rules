@@ -22,6 +22,7 @@
 - Do not push to the default branch or protected branches. Open a pull request instead.
 - Do not commit or merge directly onto the default branch locally either, unless the user explicitly asks for a local preview. A requested local preview stays local, is never pushed, and does not replace the pull request path.
 - Branch types: `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `research`, `style`, `test`.
+- The shared pre-push helper enforces the protected-branch and branch-name rules. Fix the branch or open a pull request; never bypass the hook with `--no-verify`.
 
 ## Pull requests
 
