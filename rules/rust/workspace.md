@@ -1,0 +1,9 @@
+# Rust workspace checks
+
+- Inherit strict workspace lints from the root `Cargo.toml` and set `[lints] workspace = true` in every workspace crate. Enable `unsafe_code = "deny"` and `missing_docs = "deny"`, deny broken and private intra-doc links and unescaped backticks, and deny `clippy::all`, `dbg_macro`, `todo` and `unwrap_used`.
+- Run the shared repository check from a root `xtask` crate when the workspace needs project-local checks, generated-reference checks or multiple source roots. Keep project-local API rules there and delegate shared source, documentation and scalability rules to `agent-rules-checks`.
+- Add `.cargo/config.toml` with an `xtask` alias for `cargo run --package xtask --` when the workspace uses an `xtask` runner.
+- Commit a `deny.toml` policy that denies wildcards and unknown registries or git sources, tracks advisories explicitly, and allows only licenses compatible with the repository license. Do not rely on per-developer cargo-deny defaults.
+- The normal verification pipeline runs formatting, the shared or `xtask` checks, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo deny check`, workspace tests and `cargo test --workspace --doc`. `tools/check.sh` runs the same commands as CI so a local pass is meaningful.
+- CI lint callers install `cargo-deny` when the check command runs `cargo deny check`; keep local and CI tool versions aligned.
+- Generated reference files are checked with a stale check in `xtask check` or the shared repository check, not by hand-editing the generated file.
