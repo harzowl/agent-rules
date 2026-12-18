@@ -112,7 +112,7 @@ fn render_field(out: &mut String, section: &str, field: &FieldMeta, prefix: &str
         let _ = writeln!(out);
 
         for value in field.values {
-            let _ = writeln!(out, "- `{}` — {}", value.name, value.help);
+            let _ = writeln!(out, "- `{}` - {}", value.name, value.help);
         }
     }
 }
