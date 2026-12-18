@@ -446,7 +446,7 @@ class _Parser:
 
         if keyword == "enum":
             self._skip_balanced_braces()
-            self._consume_optional_semicolon()
+            self._consume_declaration_tail()
 
             end_line = self._last_line(start_line)
 
@@ -456,11 +456,40 @@ class _Parser:
 
         self.parse_body(stop_at_closing_brace=True)
         self._finish_closing_brace(start_line)
-        self._consume_optional_semicolon()
+
+        if keyword in {"class", "struct", "union", "enum"}:
+            self._consume_declaration_tail()
 
         end_line = self._last_line(start_line)
 
         return Statement("decl_assignment", start_line, end_line)
+
+    def _consume_declaration_tail(self) -> None:
+        paren = 0
+        bracket = 0
+        brace = 0
+
+        while self.index < len(self.tokens):
+            text = self.text()
+
+            if text == "(":
+                paren += 1
+            elif text == ")":
+                paren = max(0, paren - 1)
+            elif text == "[":
+                bracket += 1
+            elif text == "]":
+                bracket = max(0, bracket - 1)
+            elif text == "{":
+                brace += 1
+            elif text == "}":
+                brace = max(0, brace - 1)
+            elif paren == 0 and bracket == 0 and brace == 0 and text == ";":
+                self.index += 1
+
+                return
+
+            self.index += 1
 
     def _consume_optional_semicolon(self) -> None:
         if self.text() == ";":
