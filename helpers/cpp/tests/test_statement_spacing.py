@@ -222,6 +222,16 @@ void sample() {
 
         self.assertEqual(failure_lines(source), [])
 
+    def test_local_union_declaration_is_one_statement(self) -> None:
+        source = """\
+void sample(int value) {
+    union { int number; float real; } converted;
+    print(converted.number);
+}
+"""
+
+        self.assertEqual(failure_lines(source), [3])
+
     def test_parenthesized_expressions_stay_together(self) -> None:
         source = """\
 void sample(int left, int right) {
