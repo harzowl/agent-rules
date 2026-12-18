@@ -468,17 +468,25 @@ def _collect_docs(tokens: list[Token]) -> _Docs:
 
             if _is_doc_comment(token.text):
                 if pending and token.line > _token_end_line(pending[-1]) + 1:
+                    comments.append(_make_doc(pending))
+
                     pending = []
 
                 pending.append(token)
                 continue
 
-            pending = []
+            if pending:
+                comments.append(_make_doc(pending))
+
+                pending = []
 
             continue
 
         if token.kind == "preprocessor":
-            pending = []
+            if pending:
+                comments.append(_make_doc(pending))
+
+                pending = []
 
             continue
 
@@ -489,8 +497,13 @@ def _collect_docs(tokens: list[Token]) -> _Docs:
             before[code_index] = doc
 
             comments.append(doc)
+        elif pending:
+            comments.append(_make_doc(pending))
 
         pending = []
+
+    if pending:
+        comments.append(_make_doc(pending))
 
     return _Docs(before, trailing, comments)
 
