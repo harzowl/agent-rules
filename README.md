@@ -8,7 +8,7 @@ Shared agent rules, enforcement helpers, reusable CI and bootstrap presets for r
 
 - `rules/general/` — language-agnostic rules grouped by concern.
 - `rules/<language>/` — language and toolchain rules.
-- `helpers/` — shared checks and scripts; the Rust checks crate, Python hygiene scanner and shell hooks live here.
+- `helpers/` — shared checks and scripts; the Rust checks crate, Python hygiene scanner, C/C++ checks and shell hooks live here.
 - `.github/workflows/` — reusable GitHub Actions workflows. GitHub requires callable workflows here.
 - `ci/github/` — issue templates, pull request template, composite actions and workflow documentation.
 - `bootstrap/` — script that wires this repository into a consumer repository.
