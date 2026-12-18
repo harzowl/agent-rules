@@ -41,4 +41,5 @@ jobs:
     uses: harzowl/agent-rules/.github/workflows/lint.yml@{{AGENT_RULES_REF}}
     with:
       lint_command: tools/check.sh
+      install_cargo_deny: true
       install_format_tools: true
