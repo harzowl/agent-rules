@@ -1,0 +1,46 @@
+name: Labels
+
+on:
+  workflow_call:
+    inputs:
+      script_path:
+        description: Path to the shared repository label reconciler
+        type: string
+        default: "docs/agent-rules/helpers/python/repo_labels.py"
+      config_path:
+        description: Path to repository-local label additions
+        type: string
+        default: ".github/labels.toml"
+      apply:
+        description: Apply label changes instead of reporting drift
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  labels:
+    name: sync
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Reconcile repository labels
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          LABELS_SCRIPT: ${{ inputs.script_path }}
+          LABELS_CONFIG: ${{ inputs.config_path }}
+          LABELS_APPLY: ${{ inputs.apply }}
+        run: |
+          set -eu
+          if [ "$LABELS_APPLY" = "true" ]; then
+            python3 "$LABELS_SCRIPT" sync --config "$LABELS_CONFIG" --apply
+          else
+            python3 "$LABELS_SCRIPT" check --config "$LABELS_CONFIG"
+          fi
