@@ -4,25 +4,26 @@ body:
   - type: markdown
     attributes:
       value: |
-        Keep it concrete. One bug per report. Do not attach private data.
+        Search existing issues first and reproduce on the latest build. Keep one bug per report, and remove secrets and local paths.
   - type: textarea
     id: summary
     attributes:
       label: What happened?
-      description: The shortest description that still makes sense.
+      description: A short description of the problem you observed.
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
       label: What should happen?
-      description: Describe the expected behaviour.
+      description: What you expected to happen instead.
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
       label: Steps to reproduce
+      description: The smallest sequence that shows the problem.
       placeholder: |
         1. ...
         2. ...
@@ -40,23 +41,15 @@ body:
     id: environment
     attributes:
       label: Environment
-      description: Operating system, toolchain version or other relevant setup.
+      description: Operating system, toolchain version and other relevant setup.
+      placeholder: "Linux x86_64, compiler/toolchain version"
     validations:
-      required: false
+      required: true
   - type: textarea
     id: logs
     attributes:
       label: Logs or trace
-      description: Paste the relevant lines. Remove local paths, hostnames and secrets.
+      description: Relevant output with local paths, hostnames and secrets removed.
       render: text
     validations:
       required: false
-  - type: checkboxes
-    id: checks
-    attributes:
-      label: Before submitting
-      options:
-        - label: I searched existing issues.
-          required: true
-        - label: I can reproduce this on the latest build.
-          required: true
