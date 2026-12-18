@@ -90,10 +90,6 @@ _CAST_ALLOWED_PUNCT = {
     "<",
     ">",
     ">>",
-    ",",
-    "...",
-    "[",
-    "]",
 }
 _CAST_DISALLOWED_PREV = _CONTROL_CALL_NAMES | {"return", "throw", "co_return"}
 _CAST_ALLOWED_PREV_KEYWORDS = {"return", "throw", "co_return", "case", "else", "do"}
@@ -174,6 +170,17 @@ def _looks_like_type(tokens: list[Token]) -> bool:
         return False
 
     texts = [token.text for token in tokens]
+
+    for index, token in enumerate(tokens):
+        if token.text not in {"*", "&", "&&"}:
+            continue
+
+        if (
+            index + 1 < len(tokens)
+            and tokens[index + 1].kind == "ident"
+            and tokens[index + 1].text not in _CAST_TYPE_KEYWORDS
+        ):
+            return False
 
     if any(text in _CAST_TYPE_KEYWORDS for text in identifiers):
         return True
