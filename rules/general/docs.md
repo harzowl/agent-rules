@@ -11,7 +11,8 @@ Docs are written for someone who wants to do a thing.
 - Write like a person. No AI tells, padded intros or summaries that repeat the section.
 - Do not quote the user's words or reproduce their private examples in public writing.
 - The README is for a new user. The docs index is for navigation. Do not turn either into a changelog.
-- Lead with general instructions that work on every supported system. Treat Nix and NixOS as one supported environment among the others: show ordinary commands first and add `nix` commands as an alternative. Do not make `nix run` or `nix develop` the only instruction, prerequisite or answer.
+- Lead with general instructions that work on every supported system. Use repository-relative paths, documented options and configurable environment variables instead of personal locations or host-specific defaults.
+- Treat Nix and NixOS as one supported environment among the others: show ordinary commands first and add `nix` commands as an alternative. Do not make `nix run` or `nix develop` the only instruction, prerequisite or answer.
 - Never write wall-of-text Markdown lines. Keep a prose line under 500 characters, split separate ideas into paragraphs and use lists for enumerations.
 
 ## One home per fact
