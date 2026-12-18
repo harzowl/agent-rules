@@ -6,13 +6,13 @@ Shared agent rules, enforcement helpers, reusable CI and bootstrap presets for r
 
 ## Layout
 
-- `rules/general/` — language-agnostic rules grouped by concern.
-- `rules/<language>/` — language and toolchain rules.
-- `helpers/` — shared checks and scripts; the Rust checks and config crates, Python hygiene scanner, C/C++ checks and shell hooks live here.
-- `.github/workflows/` — reusable GitHub Actions workflows. GitHub requires callable workflows here.
-- `ci/github/` — issue templates, pull request template, composite actions and workflow documentation.
-- `bootstrap/` — script that wires this repository into a consumer repository.
-- `presets/` — named compositions of rules, helpers, CI and templates; start with `rust-workspace`.
+- `rules/general/` - language-agnostic rules grouped by concern.
+- `rules/<language>/` - language and toolchain rules.
+- `helpers/` - shared checks and scripts; the Rust checks and config crates, Python hygiene scanner, C/C++ checks and shell hooks live here.
+- `.github/workflows/` - reusable GitHub Actions workflows. GitHub requires callable workflows here.
+- `ci/github/` - issue templates, pull request template, composite actions and workflow documentation.
+- `bootstrap/` - script that wires this repository into a consumer repository.
+- `presets/` - named compositions of rules, helpers, CI and templates; start with `rust-workspace`.
 
 ## Adopting
 
