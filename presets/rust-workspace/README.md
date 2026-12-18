@@ -11,7 +11,7 @@ Bootstrap detects languages from the repository's tracked and untracked non-igno
 
 Language-specific files are added only when their markers are present:
 
-- Rust (`Cargo.toml`): the Rust toolchain pin, strict `deny.toml`, `.cargo/config.toml` `xtask` alias, starter `xtask` crate, expanded `tools/check-rust.sh` verification pipeline and the tests workflow. Add the workspace lint block from `rules/rust/workspace.md` to the workspace `Cargo.toml`;
+- Rust (`Cargo.toml`): the Rust toolchain pin, strict `deny.toml`, `.cargo/config.toml` `xtask` alias and Linux GNU packed relative relocation flag, starter `xtask` crate, expanded `tools/check-rust.sh` verification pipeline and the tests workflow. Add the workspace lint and Cargo profile blocks from `rules/rust/workspace.md` to the workspace `Cargo.toml`;
 - Python: the `ruff` formatter;
 - C/C++: the C/C++ compiler, plus `cmake`, `gnumake` or `meson` and `ninja` when their build files exist.
 
