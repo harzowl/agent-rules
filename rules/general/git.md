@@ -15,6 +15,13 @@
 - Each pull request names the issue it advances: the body starts with `Closes #<issue>` when the issue is done, or `Part of #<issue>` while work remains.
 - Issues and pull requests are public records. Write them so any user can reproduce and understand them. See [security](security.md) for what never belongs in a public issue.
 
+## Labels
+
+- Every repository using these rules keeps only labels in its effective allowlist. The shared `repo_labels.py` reconciler owns the canonical fixed label definitions; repository-local additions are declared in `.github/labels.toml`.
+- Repository-local additions are limited to `type:*` and `scope:*` labels and require explicit maintainer approval in the tracked config. Shared fixed labels cannot be removed, renamed or overridden locally.
+- Add every missing allowlisted label with its canonical color and description and delete every label outside the allowlist. The shared label reconciler checks and syncs labels through the GitHub API; the scheduled label workflow runs the sync.
+- Issue forms, pull request automation and agents reference only allowlisted labels. Agents do not create, apply or rely on a label outside the allowlist without maintainer instruction. `ci:run` is a fixed shared label with the hosted-check meaning in [ci](ci.md).
+
 ## Branches
 
 - Branch from the default branch: `<type>/<issue>-<slug>`, for example `feat/42-add-reader`.
