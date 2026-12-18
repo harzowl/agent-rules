@@ -47,12 +47,16 @@ bool readChunkHeader(const ByteReader &reader, size_t offset, ChunkHeader &out);
         documented = """\
 /// @brief Shared container helpers.
 /// @file sample.hpp
+#ifndef SAMPLE_HPP
+#define SAMPLE_HPP
 
 int value;
+#endif
 """
         failures = check_source("sample.hpp", documented)
         rendered = "\n".join(failure.render() for failure in failures)
 
+        self.assertNotIn("header file needs a Doxygen file comment", rendered)
         self.assertIn("missing Doxygen documentation for declaration 'value'", rendered)
 
     def test_missing_documentation_is_reported_for_declarations(self) -> None:
