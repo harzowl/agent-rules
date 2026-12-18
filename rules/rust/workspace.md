@@ -1,6 +1,43 @@
 # Rust workspace checks
 
-- Inherit strict workspace lints from the root `Cargo.toml` and set `[lints] workspace = true` in every workspace crate. Enable `unsafe_code = "deny"` and `missing_docs = "deny"`, deny broken and private intra-doc links and unescaped backticks, and deny `clippy::all`, `dbg_macro`, `todo` and `unwrap_used`.
+## Baseline `Cargo.toml`
+
+Every workspace's root `Cargo.toml` includes these lint and profile blocks, and every workspace crate sets `[lints] workspace = true`:
+
+```toml
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_docs = "deny"
+
+[workspace.lints.rustdoc]
+broken_intra_doc_links = "deny"
+private_intra_doc_links = "deny"
+unescaped_backticks = "deny"
+
+[workspace.lints.clippy]
+all = "deny"
+dbg_macro = "deny"
+todo = "deny"
+unwrap_used = "deny"
+
+[profile.dev]
+opt-level = 2
+debug = "line-tables-only"
+debug-assertions = false
+overflow-checks = false
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+strip = "symbols"
+```
+
+## Workspace checks
+
 - Run the shared repository check from a root `xtask` crate when the workspace needs project-local checks, generated-reference checks or multiple source roots. Keep project-local API rules there and delegate shared source, documentation and scalability rules to `agent-rules-checks`.
 - Add `.cargo/config.toml` with an `xtask` alias for `cargo run --package xtask --` when the workspace uses an `xtask` runner.
 - On Linux GNU targets, configure packed relative relocations in `.cargo/config.toml` with `rustflags = ["-C", "link-arg=-Wl,-z,pack-relative-relocs"]` under `cfg(all(target_os = "linux", target_env = "gnu"))`. Document the minimum glibc and binutils requirement; do not enable it for musl or non-GNU targets.
