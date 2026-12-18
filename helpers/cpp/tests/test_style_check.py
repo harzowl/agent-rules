@@ -126,7 +126,7 @@ int sample(int value) {
     int value2 = value;
     std::memcpy(destination, source, value2);
 
-    return static_cast<int>(std::floor(value2));
+    return static_cast<int>(std::floor(value2) + values2[0] * scale2);
 }
 """
 
