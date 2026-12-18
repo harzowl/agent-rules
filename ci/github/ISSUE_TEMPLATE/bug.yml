@@ -4,7 +4,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Search existing issues first and reproduce on the latest build. Keep one bug per report, and remove secrets and local paths.
+        Search existing issues first and reproduce on the latest build. Keep one bug per report, and remove secrets, local paths and personal environment details.
   - type: textarea
     id: summary
     attributes:
@@ -40,8 +40,8 @@ body:
   - type: input
     id: environment
     attributes:
-      label: Environment
-      description: Operating system, toolchain version and other relevant setup.
+      label: Project environment
+      description: Project-relevant operating system and toolchain versions only; omit hostnames, usernames, local paths, machine details and display-server or GPU choices.
       placeholder: "Linux x86_64, compiler/toolchain version"
     validations:
       required: true
@@ -49,7 +49,7 @@ body:
     id: logs
     attributes:
       label: Logs or trace
-      description: Relevant output with local paths, hostnames and secrets removed.
+      description: Relevant output with local paths, hostnames, usernames, machine details and secrets removed.
       render: text
     validations:
       required: false
