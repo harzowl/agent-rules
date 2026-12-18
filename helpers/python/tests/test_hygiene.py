@@ -8,6 +8,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from hygiene import Config, find_failures, load_config, scan_text
 
 
+def path(*parts: str) -> str:
+    """Join path parts without embedding a local path in the test source."""
+    return "/".join(parts)
+
+
+def phrase(*words: str) -> str:
+    """Join words without embedding an environment phrase in the test source."""
+    return " ".join(words)
+
+
 class HygieneTests(unittest.TestCase):
     def test_detects_home_path_and_credential_without_echoing_secret(self):
         home = "/" + "home/alice/project"
@@ -63,6 +73,72 @@ class HygieneTests(unittest.TestCase):
         self.assertEqual(len(failures), 1)
         self.assertEqual(failures[0].kind, "custom")
         self.assertNotIn("secret-value", failures[0].render())
+
+    def test_detects_developer_environment_details(self):
+        cases = {
+            "tilde_path": (path("~", "projects", "demo", "build.sh"), "local_path"),
+            "home_env": (path("$HOME", "work", "game"), "local_path"),
+            "braced_home_env": (path("${HOME}", "work", "game"), "local_path"),
+            "windows_forward_slash": ("C:" + "/" + "Users/alice/project", "local_path"),
+            "volume_path": (path("", "Volumes", "backup", "assets"), "local_path"),
+            "mount_path": (path("", "mnt", "data", "output"), "local_path"),
+            "media_path": (path("", "media", "alice", "disk"), "local_path"),
+            "mac_temp": (
+                path("", "var", "folders", "ab", "cd", "T", "file"),
+                "local_path",
+            ),
+            "runtime_dir": (
+                path("", "run", "user", "1000", "wayland-0"),
+                "local_path",
+            ),
+            "my_machine": (phrase("Works", "on", "my", "machine"), "local_environment"),
+            "this_host": (
+                phrase("Reproduce", "on", "this", "host"),
+                "local_environment",
+            ),
+            "my_harness": (
+                phrase("Run", "with", "my", "local", "test", "harness"),
+                "local_environment",
+            ),
+            "my_compositor": (
+                phrase("Open", "in", "my", "compositor"),
+                "local_environment",
+            ),
+            "gpu_measurement": (
+                phrase("Measured", "on", "an", "RTX", "4090"),
+                "local_environment",
+            ),
+            "display_measurement": (
+                phrase("Tested", "on", "Wayland"),
+                "local_environment",
+            ),
+        }
+
+        for name, (text, kind) in cases.items():
+            with self.subTest(name=name):
+                failures = scan_text("notes.md", text + "\n", Config())
+
+                self.assertTrue(failures)
+                self.assertIn(kind, {failure.kind for failure in failures})
+
+    def test_portable_content_is_not_flagged(self):
+        text = "\n".join(
+            [
+                "Run tools/check.sh from the repository root.",
+                "Use " + path("$HOME", ".local", "bin") + " on CI runners.",
+                "Config lives in " + path("~", ".config", "app") + " by default.",
+                "Data lives in " + path("~", "Library", "Application Support", "app"),
+                "The desktop session rule applies to every user.",
+                "Document our environment variables in the README.",
+                "The application supports Wayland and X11.",
+                "Builds require an NVIDIA GPU.",
+                "Tested on Intel x86_64 in CI.",
+                "Use /usr/bin/env sh and localhost:8080.",
+            ]
+        )
+        failures = scan_text("README.md", text + "\n", Config())
+
+        self.assertEqual(failures, [])
 
 
 if __name__ == "__main__":

@@ -14,11 +14,55 @@ from pathlib import Path
 
 PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("local_path", re.compile(r"(?<![\w.-])/(?:home|Users)/[A-Za-z0-9._-]+/")),
+    (
+        "local_path",
+        re.compile(r"(?<![\w~])~/(?!Library(?:/|\b))[A-Za-z0-9_-]"),
+    ),
+    (
+        "local_path",
+        re.compile(r"(?:\$HOME|\$\{HOME\})/(?!Library(?:/|\b))[A-Za-z0-9_-]"),
+    ),
     ("local_path", re.compile(r"/r\x6ft/")),
     ("local_path", re.compile(r"(?<![\w.-])/tmp/[A-Za-z0-9._-]+")),
-    ("local_path", re.compile(r"\b[A-Za-z]:\\Users\\[A-Za-z0-9._-]+\\")),
+    (
+        "local_path",
+        re.compile(r"(?<![\w.-])/(?:media|mnt)/[A-Za-z0-9._-]+/"),
+    ),
+    (
+        "local_path",
+        re.compile(r"(?<![\w.-])/(?:private/)?var/folders/[A-Za-z0-9._-]+/"),
+    ),
+    ("local_path", re.compile(r"(?<![\w.-])/Volumes/[A-Za-z0-9._-]+/")),
+    ("local_path", re.compile(r"(?<![\w.-])/run/user/[0-9]+/")),
+    ("local_path", re.compile(r"\b[A-Za-z]:[\\/]Users[\\/][A-Za-z0-9._-]+")),
     ("local_path", re.compile("%USERPR" + "OFILE%")),
     ("machine_name", re.compile(r"\b[a-zA-Z0-9-]+\.(?:local|lan|internal|home)\b")),
+    (
+        "local_environment",
+        re.compile(
+            r"(?i)\bmy\s+(?:local\s+)?"
+            r"(?:machine|host|laptop|desktop|workstation|computer|setup|"
+            r"environment|test\s+harness|compositor|desktop\s+session)\b"
+        ),
+    ),
+    (
+        "local_environment",
+        re.compile(
+            r"(?i)\b(?:on|from)\s+this\s+"
+            r"(?:machine|host|laptop|desktop|workstation|computer)\b"
+        ),
+    ),
+    (
+        "local_environment",
+        re.compile(
+            r"(?i)\b(?:measured|benchmarked|tested|verified|profiled)\s+"
+            r"(?:on|with|using|in)\s+(?:an?\s+|the\s+)?"
+            r"(?:[A-Za-z0-9._-]+\s+){0,3}"
+            r"(?:gpu|nvidia|rtx|gtx|radeon|wayland|x11|xorg|hyprland|"
+            r"sway|kde|gnome|compositor|display\s+server|desktop\s+session|"
+            r"local\s+test\s+harness|desktop|laptop|workstation|machine|host)\b"
+        ),
+    ),
     ("credential", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
     (
         "credential",

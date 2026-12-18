@@ -7,5 +7,5 @@ exclude = ["hygiene.toml"]
 patterns = []
 
 [deny]
-# Terms specific to consumer repositories must not enter the shared tree.
+# Terms specific to consumer repositories or developer environments must not enter the shared tree.
 terms = ["OpenFNV", "Fallout", "New Vegas", "Gamebryo", "xNVSE"]
