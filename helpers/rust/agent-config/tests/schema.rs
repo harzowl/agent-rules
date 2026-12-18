@@ -231,6 +231,11 @@ fn generated_reference_includes_config_only_fields() {
         markdown.contains("--set runtime.scene_build_budget=<VALUE>"),
         "{markdown}"
     );
+    assert!(
+        markdown.contains("- `off` - Tracing is disabled."),
+        "{markdown}"
+    );
+    assert!(!markdown.contains('\u{2014}'), "{markdown}");
     assert!(!markdown.contains('|'), "{markdown}");
 }
 
