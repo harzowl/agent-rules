@@ -1,6 +1,6 @@
 # Agent entry point
 
-This repository follows its own rules. Read [`rules/README.md`](rules/README.md), starting with [`rules/general/rule-placement.md`](rules/general/rule-placement.md).
+This repository follows its own rules. Read [`rules/README.md`](rules/README.md), starting with [`rules/general/rule-placement.md`](rules/general/rule-placement.md). Follow [`rules/general/agent-protocol.md`](rules/general/agent-protocol.md) on every reply, tool call or edit.
 
 ## Self-hosting checks
 
