@@ -37,6 +37,21 @@ synchronizing a separate central list, metadata switch or parallel field list.
 - A central dispatcher routes by kind or code; keep each arm small. Move
   substantial per-kind decode, resolve or execute behavior into the owning
   module or handler and leave the dispatcher as lookup plus call.
+- Every command, action or similar dispatchable operation uses the repository's
+  canonical declaration mechanism for its metadata, name, aliases, argument
+  schema, parsing, dispatch and registration. Do not add a parallel definition
+  path for one operation — no standalone handler registration, bespoke parser,
+  hand-written argument list or one-off name or dispatch special case. When the
+  canonical declaration cannot express an operation, extend the declaration
+  mechanism and migrate existing operations instead of adding an alternative
+  path.
+- An operation that is not implemented yet may carry a declaration through the
+  same mechanism in an explicit non-runnable state. It keeps the same metadata,
+  name, aliases and argument schema, does not register a runnable handler, and
+  prevents scripting, console or CLI execution while reporting the repository's
+  normal not-implemented outcome instead of treating it as unknown.
+- Review: every operation traces to one canonical declaration, with no parallel
+  registration, parser, metadata or dispatch path.
 - Registrations reject duplicate codes, names and handlers, and carry a test or
   repository check proving completeness.
 
