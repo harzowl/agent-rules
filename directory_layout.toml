@@ -1,0 +1,6 @@
+# Directory layout check configuration for this repository.
+
+[layout]
+budget = 12
+roots = ["helpers", "bootstrap", "ci"]
+exemptions = []
