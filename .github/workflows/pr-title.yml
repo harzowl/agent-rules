@@ -1,0 +1,28 @@
+name: PR title
+
+on:
+  workflow_call:
+    inputs:
+      script_path:
+        description: Path to the pull request title validator
+        type: string
+        default: "docs/agent-rules/helpers/python/pr_title.py"
+
+permissions:
+  contents: read
+
+jobs:
+  title:
+    name: Title
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Validate pull request title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_TITLE_SCRIPT: ${{ inputs.script_path }}
+        run: python3 "$PR_TITLE_SCRIPT"

@@ -2,7 +2,7 @@ name: Self-check
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, edited, synchronize, reopened]
   push:
     branches: [main]
   workflow_dispatch:
@@ -45,6 +45,13 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - run: tools/check.sh
+
+  pr-title-reusable:
+    name: PR title
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/pr-title.yml
+    with:
+      script_path: helpers/python/pr_title.py
 
   format-reusable:
     name: Format
