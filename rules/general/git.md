@@ -36,6 +36,7 @@
 
 ## Pull requests
 
+- Pull request titles use the Conventional Commit header form `type(scope): description`: one of the allowed types, an optional lowercase scope naming the area, and a concise description that starts with a lowercase letter. Keep the title within 72 characters. Use the same types as branches and commits: `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `research`, `style`, `test`. Examples: `feat(host): add game setting console commands`, `fix(render): prevent cloud layers from being frustum-culled`, `docs: document review rules`. The shared `pr-title` workflow validates every pull request title, including title edits.
 - Open a pull request and continue with independent work. Merge with a rebase merge, never a squash or merge commit.
 - Do not wait on CI with sleep loops. Continue with independent work; the harness reports completion.
 - Merge when the local check has passed and, if hosted checks were requested with `ci:run`, when those checks pass. A pull request that closes an issue is merged only when the issue's done condition is met. A partial pull request says `Part of #<issue>` and leaves the issue open.
@@ -59,4 +60,4 @@
 - A commit touching dozens of files is presumed non-atomic. Split it, or justify each file group in the body.
 - Before committing, run `git diff --cached --stat`. If the staged paths span unrelated subsystems or concerns, unstage everything and split until each staged group answers one question.
 - When a change needs several layers, stack the commits in dependency order: data, domain, host integration, tests, docs, records. Each layer lands buildable.
-- Commit message format: `type(scope): description`, 72 characters max. The scope names the area, not the repository. The body is required; say why, not what.
+- Commit message format: `type(scope): description`, 72 characters max. The type is one of the branch types, the scope is optional and names the area, not the repository, and the description starts with a lowercase letter. The body is required; say why, not what.
