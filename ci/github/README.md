@@ -5,6 +5,7 @@ GitHub requires reusable workflows to live under `.github/workflows/`, so the ca
 - `format.yml`
 - `lint.yml`
 - `tests.yml`
+- `pr-title.yml`
 - `hygiene.yml`
 - `outdated.yml`
 - `labels.yml`
