@@ -43,7 +43,7 @@ struct FieldPart {
 /// command and loaders.
 pub(crate) fn expand(schema: Schema) -> syn::Result<TokenStream> {
     let name = &schema.name;
-    let file_name = format_ident!("__OpenFnv{}File", name);
+    let file_name = format_ident!("__AgentConfig{}File", name);
     let parts = schema
         .fields
         .iter()
@@ -315,7 +315,7 @@ pub(super) fn field_in_ui_tokens(in_ui: Option<&UiAttr>, span: proc_macro2::Span
     }
 }
 
-/// Names the hidden `__OpenFnv...File` struct that mirrors one settings struct.
+/// Names the hidden `__AgentConfig...File` struct that mirrors one settings struct.
 fn file_name(section: &Ident) -> Ident {
-    format_ident!("__OpenFnv{}File", section)
+    format_ident!("__AgentConfig{}File", section)
 }
